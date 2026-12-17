@@ -1,0 +1,143 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>帧记 · FrameNote</title>
+<style>
+*{box-sizing:border-box}body{--bg:#0c1016;--panel:#151a22;--line:#29313c;--dim:#a1afbf;--txt:#f0f4fa;--a:#6be2be;--hit:#203d38;background:var(--bg);color:var(--txt);margin:0;font:14px/1.6 'Microsoft YaHei UI',sans-serif;color-scheme:dark}
+body.light{--bg:#edf1f5;--panel:white;--line:#d6dfe7;--txt:#192638;--dim:#526579;--a:#007557;--hit:#d4f3ea;color-scheme:light}
+header,.line,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:15px 3%;border-bottom:1px solid var(--line);background:var(--panel)}b{font-weight:600}header b{font-size:19px;letter-spacing:-.5px}em{color:var(--a);font-style:normal}.logo{display:flex;align-items:center;gap:4px;background:#68e3bc;border-radius:9px;padding:8px}.logo i{width:4px;height:11px;background:#0a302a;border-radius:3px}.logo i:nth-child(2){height:20px}.grow{flex:1}main{max-width:1640px;margin:auto;padding:20px 3%}button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:8px;min-width:0;max-width:100%}button,select,input[type=checkbox]{cursor:pointer}button:hover,select:hover,button.on{border-color:var(--a);color:var(--a)}button.primary{background:#69e4bf;color:#102b26;border:0;font-weight:700;padding:9px 18px}button.primary:hover{background:#9aefd4}h1,h2,p{margin:0}h1{font-size:21px;overflow-wrap:anywhere}h2{font-size:16px}small,.muted{color:var(--dim);font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;margin:16px 0}section,aside,article{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}video{display:block;background:#050709;width:100%;height:clamp(280px,43vh,580px)}.pad,aside{padding:16px}aside{display:flex;flex-direction:column;gap:13px}aside label{display:flex;justify-content:space-between;align-items:center;gap:10px}input[type=range]{padding:0;width:52%}hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}input,progress{accent-color:#42c99e}nav{margin:18px 0 12px}canvas{width:100%;height:87px;cursor:crosshair;display:block;margin:7px 0;background:var(--bg);border-radius:6px}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(242px,1fr));gap:14px}article img{width:100%;aspect-ratio:16/9;display:block;cursor:pointer;object-fit:contain;background:black}article.selected{border-color:var(--a)}article .pad{padding:12px}textarea{width:100%;resize:vertical;margin-top:7px;background:var(--bg)}.ocr{font-size:13px;margin-top:6px;max-height:68px;overflow:auto;overflow-wrap:anywhere}#history{max-width:260px}#msg{background:var(--hit);padding:12px;border-radius:10px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}progress{width:100%}#clips{padding:14px;margin:12px 0}#clips input{width:96px}.tag{font:13px Consolas,monospace;color:var(--a)}#intro{text-align:center;padding:9vh 5%;background:radial-gradient(ellipse at top,var(--hit),var(--panel) 70%)}#intro h1{font-size:clamp(26px,4vw,50px);margin:16px auto}#intro p{margin-bottom:26px}#intro img{width:min(680px,95%);border-radius:14px;display:block;margin:32px auto 0}#report{max-height:250px;overflow:auto}#report button{margin:4px}#output{padding:12px 0}.dot{color:#a596fa}#head{margin-bottom:8px}#count{font-size:13px;color:var(--dim)}[hidden]{display:none!important}#warn{color:#db8d52}body.busy main button,body.busy header button,body.busy header select{pointer-events:none;opacity:.55}
+@media(max-width:920px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}aside hr,aside p{grid-column:1/-1}#history{max-width:180px}}@media(max-width:600px){aside{display:flex}#cards{grid-template-columns:1fr}video{height:240px}}
+</style>
+<header><div class="logo"><i></i><i></i><i></i></div><b>FrameNote <em>帧记</em></b><div class="grow"></div><select id="history" aria-label="分析历史"></select><button id="demo">演示样片</button><button id="import" class="primary">＋ 导入视频</button><input id="file" type="file" accept=".mp4,.webm,.mkv,.avi,.mov,.m4v" hidden><button id="theme">深浅切换</button><button id="quit">退出</button></header>
+<main><div id="msg" hidden></div><progress id="progress" hidden max="100"></progress>
+<section id="intro"><em>FRAME NOTE　 /　 本地视频工作台</em><h1>把长视频变成可检索的画面笔记</h1><p class="muted">导入本地视频或打开 24 秒样片，体验镜头分析、声音定位与图文导出。</p><button class="primary" id="try">体验样片　→</button>　<button id="open">选择本地文件</button>
+<svg viewBox="0 0 720 130" style="max-width:720px;margin:44px auto 0;display:block;width:100%" id="art"></svg></section>
+<div id="workspace" hidden>
+<div class="line" id="head"><h1 id="title"></h1><div class="grow"></div><span id="stat" class="muted"></span><button id="del">移除记录</button></div>
+<div class="grid"><section><video id="video" controls playsinline></video>
+<div class="pad"><div class="line"><b class="tag" id="time"></b><span class="grow"></span><small><em>▮ 音量</em>　<span class="dot">● 画面变化</span>　│ 切镜</small><button id="minus">−</button><b id="zoom">1×</b><button id="plus">＋</button></div>
+<canvas id="chart" title="点击跳转，放大后跟随播放位置"></canvas><div class="line"><small id="left"></small><span class="grow"></span><small id="right"></small></div></div></section>
+<aside><div class="line"><h2>分析设置</h2><span class="grow"></span><em>本地处理</em></div><hr>
+<label>场景预设<select id="preset"><option>通用</option><option>课件</option><option>动态画面</option><option>自定义</option></select></label>
+<label>画面比较<select id="method"><option value="mix">混合差异</option><option value="pixel">像素差</option><option value="hist">颜色直方图</option></select></label>
+<label>每秒采样<select id="hz"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+<label>切镜阈值<input type="range" id="threshold" min=".005" max="1" step=".005" value=".14"><b class="tag" id="val">0.14</b></label>
+<p class="muted">阈值越低，保留的细小变化越多。导入和重新分析使用当前设置。</p>
+<label>相似帧默认取消勾选<input type="checkbox" checked id="dedup"></label>
+<label>识别画面文字<input type="checkbox" checked id="ocr"></label>
+<button class="primary" id="again">重新分析为新记录</button><hr><p id="summary"></p><p id="warn"></p>
+<button id="add">＋ 截取当前帧</button></aside></div>
+<div class="line"><h2>画面笔记</h2><span id="count"></span><div class="grow"></div><input id="query" placeholder="搜索 OCR 文字或笔记"><label><input type="checkbox" id="only">仅已选</label><button id="all">全选可见</button><button id="none">取消可见</button><button id="save">保存笔记</button></div>
+<nav><button id="gallery" class="on">关键帧</button><button id="audio">静音与活跃区间</button><button id="cut">裁剪与合并</button><span class="grow"></span><select id="format"><option value="jpg">长图 JPG</option><option value="pdf">图文笔记 PDF</option><option value="md">Markdown + 图片</option><option value="zip">关键帧 ZIP</option><option value="json">全部分析数据 JSON</option></select><button class="primary" id="download">导出所选 ↓</button></nav>
+<section id="report" class="pad" hidden></section>
+<section id="clips" hidden><div class="line">秒数<input id="a" type="number" min="0" step=".1" value="0"><button id="in">当前为起点</button><input id="b" type="number" step=".1"><button id="out">当前为终点</button><button id="append">加入列表</button><button id="render" class="primary">合并导出 MP4</button></div><div id="queue"></div><small>按加入顺序合并，点击片段即可移除。列表为空时直接导出输入的区间。</small></section>
+<p id="output" class="muted">点击预览图跳转到视频。勾选与笔记自动保存。</p><div id="cards"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), v=$('video'),key=location.search, url=s=>'/'+s+key
+let d=null,zoom=1,start=0,span=1,queue=[],dirty=false,pending=Promise.resolve(),timer,lock=false
+const fmt=t=>Math.floor(t/60).toString().padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0')
+const el=(tag,text='',cls='')=>{let x=document.createElement(tag);x.textContent=text;x.className=cls;return x}
+for(let i=0;i<100;i++){let h=10+100*Math.sin(i*.09)**2*(.35+.65*Math.cos(i*.26)**2);$('art').innerHTML+='<rect rx="2" x="'+i*7.2+'" y="'+(65-h/2)+'" width="4" height="'+h+'" fill="'+(i<55?'#59daba':'#8f85e3')+'"/>'}
+function msg(s){$('msg').textContent=s;$('msg').hidden=!s}
+async function api(s,body,blob=false){
+ let r=await fetch(url(s),body===undefined?{}:{method:'POST',headers:body instanceof FormData?{'X-FrameNote':1}:{'X-FrameNote':1,'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)})
+ if(!r.ok)throw Error((await r.json()).error)
+ return blob?r.blob():r.json()
+}
+async function task(fn){
+ if(lock)return;lock=true;document.body.classList.add('busy');msg('处理中…');$('workspace').inert=true
+ try{await flush();await fn();msg('')}catch(e){msg('操作未完成 · '+e.message);window.scrollTo(0,0)}
+ finally{lock=false;document.body.classList.remove('busy');$('workspace').inert=false;$('progress').hidden=true}
+}
+async function library(){
+ let list=await api('library');$('history').replaceChildren(new Option('历史记录 · '+list.length,''))
+ list.forEach(x=>$('history').add(new Option(x.name,x.id)));if(d)$('history').value=d.id
+ return list
+}
+function options(){return {hz:+$('hz').value,method:$('method').value,threshold:+$('threshold').value,dedup:$('dedup').checked,ocr:$('ocr').checked}}
+function settings(o){for(let k in o){let x=$(k);if(x.type=='checkbox')x.checked=o[k];else x.value=o[k]}$('val').textContent=$('threshold').value}
+$('preset').onchange=()=>{let i=$('preset').selectedIndex;if(i<3)settings({method:i==1?'pixel':'mix',hz:[2,2,4][i],threshold:[.14,.025,.24][i],ocr:i!=2,dedup:true})}
+for(let k in options())$(k).oninput=()=>{$('val').textContent=$('threshold').value;$('preset').selectedIndex=3}
+function analyze(file,old=false){task(async()=>{
+ v.pause();window.scrollTo(0,0);let f=new FormData();f.set('options',JSON.stringify(options()));if(file)f.set('file',file);if(old)f.set('id',d.id)
+ msg('导入本地视频…');let {id}=await api('start',f);$('progress').hidden=false
+ while(true){let s=await api('status/'+id);if(s.percent<0)throw Error(s.msg);msg(s.msg+'　'+s.percent+'%');$('progress').value=s.percent;if(s.percent==100)break;await new Promise(r=>setTimeout(r,350))}
+ await show(id)
+})}
+async function show(id){
+ d=await api('data/'+id);zoom=1;queue=[];dirty=false;$('queue').replaceChildren()
+ $('intro').hidden=true;$('workspace').hidden=false;$('query').value='';$('only').checked=false
+ $('title').textContent=d.name;v.src=url('media/'+id+'/video.mp4');$('a').value=0;$('b').value=d.duration
+ settings(d.options);let o=d.options
+ $('preset').selectedIndex=!o.dedup?3:o.hz==2&&o.method=='mix'&&o.threshold==.14&&o.ocr?0:o.hz==2&&o.method=='pixel'&&o.threshold==.025&&o.ocr?1:o.hz==4&&o.method=='mix'&&o.threshold==.24&&!o.ocr?2:3
+ $('stat').textContent=fmt(d.duration)+'　/　'+d.trace.length+' 次采样　/　分析 '+d.elapsed+' s'
+ $('summary').textContent=d.rows.filter(x=>!x.manual).length+' 个场景 · '+d.rows.filter(x=>x.dup!==null).length+' 个相似帧 · '+(d.wave.length?d.silent.length+' 段静音':'无音轨')
+ $('warn').textContent=d.warning;tab('gallery');cards();plot();await library()
+}
+function flush(){
+ clearTimeout(timer)
+ if(dirty){let id=d.id,rows=d.rows.map(({keep,note})=>({keep,note}));dirty=false
+ pending=pending.catch(()=>{}).then(()=>api('edit/'+id,rows)).catch(e=>{dirty=true;throw e})}
+ return pending
+}
+function change(){dirty=true;clearTimeout(timer);timer=setTimeout(()=>flush().catch(e=>msg('保存失败 '+e)),400);count()}
+function count(){$('count').textContent='已选 '+d.rows.filter(x=>x.keep).length+' / '+d.rows.length}
+function visible(){let norm=s=>s.replace(/\s/g,'').toLowerCase();return d.rows.filter(r=>(!$('only').checked||r.keep)&&norm(r.text+r.note).includes(norm($('query').value))).sort((a,b)=>a.t-b.t)}
+function seek(t){v.currentTime=t;v.scrollIntoView({block:'center',behavior:'smooth'});plot()}
+function cards(){
+ let box=$('cards');box.replaceChildren();count()
+ for(let r of visible()){
+ let card=el('article','',''+(r.keep?'selected':'')),img=el('img');img.loading='lazy';img.src=url('media/'+d.id+'/'+r.file);img.alt=fmt(r.t);img.onclick=()=>seek(r.t)
+ let body=el('div','','pad'),top=el('div','','line'),check=el('input');check.type='checkbox';check.checked=r.keep;check.onchange=()=>{r.keep=check.checked;change();card.classList.toggle('selected',r.keep);if($('only').checked)cards()}
+ let jump=el('button','从段首播放');jump.onclick=()=>{seek(r.start);v.play().catch(()=>{})}
+ top.append(check,el('b',fmt(r.t),'tag'),el('small',r.manual?'手动':r.dup!=null?'相似 #'+(r.dup+1):'场景 '+(d.rows.indexOf(r)+1)),jump)
+ let note=el('textarea');note.placeholder='添加笔记…';note.maxLength=3000;note.value=r.note;note.oninput=()=>{r.note=note.value;change()}
+ body.append(top,el('div',r.text,'ocr'),note);card.append(img,body);box.append(card)
+ }if(!box.childElementCount)box.append(el('p','没有符合条件的画面，请调整筛选。'))
+}
+function plot(){
+ if(!d)return
+ let c=$('chart'),w=c.width=c.clientWidth*2,h=c.height=174,g=c.getContext('2d'),t=v.currentTime||0
+ span=d.duration/zoom;start=Math.max(0,Math.min(t-span/2,d.duration-span))
+ $('time').textContent=fmt(t)+' / '+fmt(d.duration);$('left').textContent=fmt(start);$('right').textContent=fmt(start+span);$('zoom').textContent=zoom+'×'
+ const pos=s=>(s-start)/span*w
+ g.fillStyle='#4bcaac'
+ for(let x=0;x<w;x+=5){let a=(start+x/w*span)*10,b=a+5/w*span,m=0;for(let i=Math.floor(a);i<b;i++)m=Math.max(m,d.wave[i]||0);g.fillRect(x,123-m*44,3,1+m*88)}
+ g.strokeStyle='#a697ff';g.lineWidth=3;g.beginPath()
+ let hz=d.options.hz
+ for(let i=Math.floor(start*hz);i<=(start+span)*hz+1;i++)g.lineTo(pos(i/hz),72-Math.min(1,(d.trace[i]||0)*2)*65)
+ g.stroke();g.fillStyle='#8592a988';for(let r of d.rows)g.fillRect(pos(r.start),0,2,h)
+ g.fillStyle='#f39360';g.fillRect(pos(t),0,4,h)
+}
+function tab(k){
+ for(let n of ['gallery','audio','cut'])$(n).classList.toggle('on',n==k)
+ $('clips').hidden=k!='cut';$('report').hidden=k!='audio'
+ if(k=='audio'){let box=$('report');box.replaceChildren();for(let [name,rows] of [['活跃区间 · 分数越高，音画变化越强',d.active],['静音区间',d.silent]]){
+ box.append(el('p',name+(rows.length?'':' · 无')));for(let [a,b,s] of rows){let btn=el('button',fmt(a)+' – '+fmt(b)+(s===undefined?'':'　'+s+' 分'));btn.onclick=()=>{seek(a);$('a').value=a;$('b').value=b};box.append(btn)}
+ }}
+}
+function range(){let a=+$('a').value,b=+$('b').value;if(!(a>=0&&a<b&&b<=d.duration))throw Error('请检查起点和终点');return [a,b]}
+function list(){let x=$('queue');x.replaceChildren();queue.forEach(([a,b],i)=>{let btn=el('button',a+' – '+b+' ×');btn.onclick=()=>{queue.splice(i,1);list()};x.append(btn)})}
+function download(kind){task(async()=>{let data=kind=='mp4'?{spans:queue.length?queue:[range()]}:{}
+ let blob=await api('export/'+d.id+'/'+kind,data,true),a=el('a');a.href=URL.createObjectURL(blob);a.download='FrameNote.'+(kind=='md'?'zip':kind);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+})}
+$('in').onclick=()=>$('a').value=v.currentTime.toFixed(2);$('out').onclick=()=>$('b').value=v.currentTime.toFixed(2)
+$('append').onclick=()=>{try{queue.push(range());list()}catch(e){alert(e.message)}}
+$('render').onclick=()=>download('mp4');$('download').onclick=()=>download($('format').value)
+$('add').onclick=()=>task(async()=>{d=await api('add/'+d.id,{time:v.currentTime});$('query').value='';cards()})
+$('all').onclick=$('none').onclick=e=>{visible().forEach(r=>r.keep=e.target.id=='all');change();cards()}
+$('save').onclick=()=>task(async()=>{$('output').textContent='已保存 · '+new Date().toLocaleTimeString()})
+$('query').oninput=$('only').onchange=cards
+for(let k of ['gallery','audio','cut'])$(k).onclick=()=>tab(k)
+$('plus').onclick=()=>{zoom=Math.min(64,zoom*2);plot()};$('minus').onclick=()=>{zoom=Math.max(1,zoom/2);plot()}
+$('chart').onclick=e=>seek(start+e.offsetX/e.target.clientWidth*span)
+v.ontimeupdate=v.onloadedmetadata=window.onresize=plot
+$('demo').onclick=$('try').onclick=()=>analyze()
+$('import').onclick=$('open').onclick=()=>$('file').click()
+$('file').onchange=e=>{let file=e.target.files[0];if(file)analyze(file);e.target.value=''}
+$('again').onclick=()=>analyze(null,true)
+$('history').onchange=e=>{let id=e.target.value;if(id)task(()=>show(id))}
+$('theme').onclick=()=>document.body.classList.toggle('light')
+$('del').onclick=()=>{if(confirm('删除这条本地记录、笔记和播放副本？原始文件不受影响。'))task(async()=>{v.removeAttribute('src');v.load();await api('delete/'+d.id,{});location.reload()})}
+$('quit').onclick=async()=>{if(lock)return;await flush();v.pause();await api('quit',{});document.body.textContent='服务已停止，可以关闭本页。'}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+task(async()=>{let list=await library();if(list.length)await show(list[0].id)})
+</script></html>
