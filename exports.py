@@ -2,6 +2,8 @@ from PIL import Image,ImageDraw,ImageFont
 from pathlib import Path
 import zipfile,json,html
 from engine import run
+from digest import outline
+from fusion import TITLE,VERSION
 
 def timestamp(t):
     return f'{int(t)//60:02}:{t%60:04.1f}'
@@ -22,18 +24,18 @@ def export(folder,d,kind,out):
         return
     if not rows: raise ValueError('请先勾选至少一个关键帧。')
     if kind in ('zip','md'):
-        lines=['# FrameNote\n']
+        lines=['# '+TITLE+' '+VERSION+'\n',html.escape(outline(d)).replace('\n','  \n')]
         with zipfile.ZipFile(out,'w') as z:
             for r in rows:
                 z.write(folder/r['file'],r['file'])
-                lines.extend(['## '+timestamp(r['t']),f"![]({r['file']})",html.escape(r['text']),html.escape(r['note'])])
+                lines.extend(['## '+timestamp(r['t']),f"![]({r['file']})",'画面文字 · '+html.escape(r['text']),'讲解 · '+html.escape(r.get('speech','')),'笔记 · '+html.escape(r['note'])])
             if kind=='md': z.writestr('notes.md','\n\n'.join(lines))
     elif kind=='jpg':
         if len(rows)>120: raise ValueError('长图最多 120 张，请减少勾选数量。')
         canvas=Image.new('RGB',(1008,88+320*((len(rows)+1)//2)),'#101821')
         draw=ImageDraw.Draw(canvas)
         font=ImageFont.truetype('msyhbd.ttc',22)
-        draw.text((24,20),'FrameNote    /    '+d['name'][:45],font=font,fill='#6cedc4')
+        draw.text((24,20),'FrameNote 4.2    /    '+d['name'][:45],font=font,fill='#6cedc4')
         for i,r in enumerate(rows):
             x,y=24+488*(i%2),78+320*(i//2)
             canvas.paste(Image.open(folder/r['file']).resize((472,266)),(x,y))
@@ -46,10 +48,10 @@ def export(folder,d,kind,out):
         for r in rows:
             page=Image.new('RGB',(1000,1414),'white')
             draw=ImageDraw.Draw(page)
-            draw.text((60,52),'FrameNote    /    '+timestamp(r['t']),font=font,fill='#097566')
+            draw.text((60,52),'FrameNote 4.2    /    '+timestamp(r['t']),font=font,fill='#097566')
             page.paste(Image.open(folder/r['file']).resize((880,495)),(60,123))
             y=668
-            for line in wrap(draw,font,'笔记   '+r['note']+'\n\nOCR   '+r['text'],870):
+            for line in wrap(draw,font,(outline(d)+'\n\n' if r is rows[0] else '')+'笔记   '+r['note']+'\n\nOCR   '+r['text']+'\n\n讲解   '+r.get('speech',''),870):
                 if y>1330:
                     page.save(out,'PDF',append=not first,resolution=120)
                     first=False

@@ -1,39 +1,47 @@
-# FrameNote 帧记
+# FrameNote
 
-在 Windows 11 x64 上开发及验证。交付的 FrameNote.exe 可独立运行，启动后会打开默认浏览器。应用只使用本地回环地址。控制台需保持打开，使用页面右上角「退出」结束。程序未签名。
+**面向课程和会议录屏的离线视频解析与笔记生成系统** · 4.2.0 · Windows x64
 
-## 从源码运行
+从录屏中提取字幕、课件画面和关键帧，整理带时间依据的笔记。可以只总结指定的几分钟，点回原片核对讲解或会议决定。模型在本机运行，无需 API 密钥。
 
-在本目录打开 PowerShell，使用 CPython 3.14 x64。
+![FrameNote 在播放课程时展示视频总结和对应的字幕依据](docs/course42.png)
 
-```powershell
-python -m venv .venv
-$py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements.txt
-& $py app.py
-```
+## 安装
 
-## 测试和打包
+1. 在本仓库的 **Releases** 中打开 **v4.2.0**，下载 `FrameNote-4.2.0-Windows-x64-Setup.exe`。安装器约 1.44 GB，内含运行所需模型。
+2. 双击安装器，按提示完成当前用户安装。在 Windows 开始菜单打开 FrameNote。
+3. 首次可以点击「声学入门」或「项目例会」，也可以直接拖入 MP4、MKV、MOV、AVI、WebM 或 M4V。
 
-```powershell
-& $py benchmark.py
-$env:Path = "$PWD\.venv\Scripts;$env:Path"
-.\build.cmd
-& $py -m pip install playwright==1.66.0
-& $py -X utf8 test_ui.py .\dist\FrameNote.exe .\test_results
-```
+需要 Windows x64 与可用的浏览器，推荐 Edge。画面文字识别依赖 Windows 对应语言的 OCR 组件，离线前请先确保该组件可用。安装时建议至少预留 2 GB，导入的视频副本和缓存另占空间。此版本未做代码签名，可对照 Release 的 SHA256SUMS.txt 核对下载内容。
 
-界面测试需要安装 Microsoft Edge、Windows 简体中文 OCR 和微软雅黑。内置的样片由 demo.py 合成。执行 demo.py 会覆盖 demo.mp4，执行 benchmark.py 会重写 benchmark.csv。evidence 下是交付时的实测输出，Markdown.zip 需要先解压。对照算法请看 evidence/benchmark.csv，测试脚本用了临时数据库，不会改变个人历史。
+## 从录屏到笔记
 
-## 代码地图
+| 场景 | 可用操作 |
+| --- | --- |
+| 课程笔记 | 提取知识点、条件、例子和课件文字，按编号分章，回看对应原句。 |
+| 会议纪要 | 分开显示决策、待办与待确认事项，校订负责人、期限和完成状态。 |
+| 快速定位 | 拖动音频波形，检索字幕或历史记录，点时间戳返回视频。 |
+| 离线总结 | 在概览生成全片、按章或选段总结。生成期间可以继续播放。 |
+| 校订与导出 | 编辑、复制、恢复生成稿或校订稿，导出带图片和时间的 HTML 笔记。 |
 
-- app.py 管理启动、路由、任务与 SQLite
-- engine.py 负责转码、视频分析、声音与 OCR
-- index.html 包含交互界面、CSS 和原生 JavaScript
-- exports.py 实现图文与片段输出
-- demo.py 和 benchmark.py 生成测试输入，test_ui.py 进行浏览器回归
-- requirements.txt 为本次构建环境锁定依赖，build.cmd 生成 dist/FrameNote.exe
+<details>
+<summary>查看选段总结与会议纪要</summary>
 
-默认数据位于 %LOCALAPPDATA%\FrameNote，可设置 FRAMENOTE_DATA 隔离目录。历史记录包含原始文件名、转码视频、OCR、截图和用户笔记。应用只用于单用户本地操作，请勿分享启动地址。请使用可信的本地视频，留足转码和导出空间。单次请求上限 8 GiB、自动场景上限 2000。关闭前请保存笔记并等待导出完成。分析短片较快，长视频转码可能需要较长时间。
+![输入片段起止时间](docs/range42.png)
 
-完整说明见 `docs/` 中的两份开发报告（[PDF](docs/FrameNote-Report.pdf) / [HTML](docs/FrameNote-Report.html)）。该程序和报告为 AI 生成的参考实现，未使用现成的完整课设项目。第三方组件保留各自的许可，详见 licenses 及依赖项目。
+![会议纪要与行动清单](docs/meeting42.png)
+
+</details>
+
+## 数据与资源
+
+程序通过本机回环地址连接浏览器，视频、索引、识别文字与校订稿保存在当前用户的 `%LOCALAPPDATA%\FrameNote2`。卸载时保留该目录。导出前请核对内容，避免公开私人录屏和会议资料。
+
+优先使用现有字幕，必要时使用画面识字和离线语音识别。总结使用 Qwen2.5-1.5B-Instruct Q4_K_M，按需加载，CPU 推理使用 1 至 2 个线程。可用物理内存低于 1450 MiB 时暂停新的推理。建议低配置电脑先使用选段功能。生成结果可能漏项或误读条件，请核对原文，尤其是人名、日期、数字和否定表达。
+
+## 开发
+
+请参阅[源码运行、构建与测试](docs/BUILD.md)。仓库保留源码、两段演示录屏和截图，较大的权重放在 Release。只下载 GitHub 自动生成的源码归档无法获得全部模型。
+
+[组件与模型来源](notices/THIRD_PARTY.md) · [版本变更](CHANGELOG.md)
+
