@@ -215,4 +215,3 @@ def blocks(d,rows,items):
             if len(selected)>=3:break
         if selected:groups.append(dict(title=label,entries=sorted(selected,key=lambda x:x['t'])))
     return groups
-

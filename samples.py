@@ -56,4 +56,3 @@ $s.Dispose()"""
         run('-f','concat','-i',root/'list.txt','-c','copy',HERE/f'{mode}.mp4')
 if __name__=='__main__':
     for m in scripts: build(m)
-

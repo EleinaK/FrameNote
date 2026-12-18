@@ -47,4 +47,3 @@ if __name__=='__main__':
             runs.append(result)
             if len(sys.argv)>2:
                 Path(sys.argv[2]).write_text(json.dumps(runs,ensure_ascii=False,indent=2),'utf8')
-

@@ -252,7 +252,3 @@ def analyse(folder,opt,progress=lambda *a:None):
                 warning=warning,elapsed=round(time.perf_counter()-start,3))
 
 DEFAULT=dict(method='mix',hz=2,threshold=.14,dedup=True,ocr=True)
-
-
-
-

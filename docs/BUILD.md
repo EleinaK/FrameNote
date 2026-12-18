@@ -1,50 +1,52 @@
-# 开发与验证
+# 在 Windows 上构建 FrameNote R4
 
-## 准备资源
+已验证的开发环境为 Windows x64、CPython 3.14 x64、PowerShell。首次安装依赖需要可用的软件源或本地 wheel 缓存。已打包的应用运行时无需联网。
 
-使用 Windows x64、CPython 3.14 x64 和 PowerShell，在仓库根目录执行命令。首次准备 Python 开发依赖需要包源，也可以使用已有的本地依赖缓存。
+## 准备本地资源
 
-从同一版 Release 获取安装器和 `FrameNote-4.2.0-DevModels.zip`。安装后将开发资源 ZIP 放在仓库的上一级目录。资源脚本从该 ZIP 取出语音和检索模型，从安装目录复用 Writer 组件，按 `packaging/assets.json` 逐一校验。校验失败时不覆盖不匹配的文件。
+从同一版 Release 下载 `FrameNote-R4-Win64.zip`、`FrameNote-R4-DevModels.zip` 和 `SHA256SUMS.txt`。保留原文件名，放在与仓库并列的 `Release` 目录。以下命令在仓库根目录运行。
+
+```powershell
+Get-FileHash ..\Release\*.zip -Algorithm SHA256
+Get-Content ..\Release\SHA256SUMS.txt
+```
+
+核对两份哈希后继续。
 
 ```powershell
 python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install -r requirements.txt
-& $py -m pip check
-& $py packaging/prepare.py ../FrameNote-4.2.0-DevModels.zip
+& $py tools/prepare.py ../Release
 & $py app.py
 ```
 
-使用自定义安装路径时，给 prepare.py 增加 `--installed "安装目录"` 参数，目录内应有 Writer 文件夹及随包说明与许可。程序支持用环境变量 `FRAMENOTE_DATA` 指定独立的本地资料库。默认与已安装版本共用历史记录。
+恢复脚本使用 Python 标准库，从 Windows 包恢复 Writer 和配套说明，从开发包恢复 models 和 semantic。文件清单在 [assets.json](../tools/assets.json)。脚本逐个核对 SHA-256，发现已有文件不同会停止。可用 `FRAMENOTE_DATA` 指定单独的调试资料库。
 
 ## 测试与打包
 
-先正常退出正在调试的程序。以下命令沿用上面的 PowerShell 环境。
-
 ```powershell
-& $py -B -m unittest -q test_content test_upgrade test_fusion test_agent test_generation test_notes42
+& $py -B tools/test_units.py
 $env:Path = "$PWD\.venv\Scripts;$env:Path"
 .\build.cmd
-& $py -m pip install playwright==1.66.0
-& $py -X utf8 test_summary_ui.py .\dist\FrameNote42.exe .\summary_tests
-& $py -X utf8 test_workflow.py .\dist\FrameNote42.exe .\workflow_tests
 ```
 
-界面测试依赖 Edge 和 Windows 简体中文 OCR，使用临时资料库。构建 Windows 安装器另需 Unicode NSIS 3。把 makensis.exe 的目录加入 PATH，或用 `--nsis` 指定完整路径。
+可执行文件输出到 `dist/Windows`，配套资源由 `tools/finish_build.py` 校验并复制。分发时保留整个 Windows 目录。打包使用 PyInstaller，生成的是便携程序。
+
+可选的浏览器测试需要本机 Edge、Playwright 及对应的 Windows OCR 语言组件。部分 test_ 脚本是端到端工具，直接运行全目录测试发现会同时启动这些工具。
 
 ```powershell
-& $py packaging/make_setup.py
+& $py -m pip install playwright
+& $py -X utf8 test_summary_ui.py .\dist\Windows\FrameNote-R4.exe .\summary_tests
 ```
 
-输出在 release 目录。发布新版本时应核对版本号、依赖授权文件和资源哈希，更新安装器与 README 中的版本。不要提交 dist、Writer、模型、数据库或测试导出的个人资料。
+## 模块索引
 
-## 模块分工
-
-| 模块 | 职责 |
+| 文件 | 职责 |
 | --- | --- |
-| app.py、index.html | 本地服务、资料库、播放与交互 |
-| engine.py、captions.py、speech.py | 视频解析、字幕检测与语音识别 |
-| digest.py、fusion.py | 分句、章节和多源对照 |
-| generation.py、notes42.py | 本地模型推理、增量缓存和笔记整理 |
-| local_agent.py、study.py、exports.py | 检索、笔记视图和导出 |
-
+| app.py、index.html | 本地服务、视频播放与资料库 |
+| engine.py、speech.py、captions.py、fusion.py | 解码、语音识别、字幕及多源对照 |
+| digest.py、lecture_flow.py | 分章与章内选材 |
+| generation.py、lesson_staged.py、stages.py | 本地推理、缓存和整讲处理 |
+| lecture_check.py、relation_guard.py、meaning.py | 术语、逻辑关系及语义校验 |
+| local_agent.py、study.py、exports.py | 检索、学习视图和导出 |

@@ -28,14 +28,24 @@ def usage(proc):
         return (0,0)
     return mem[1],mem[9] # win64 PeakWorkingSetSize, PrivateUsage
 
-def run(exe,model,text,mode,stop=None):
+def run(exe,model,text,mode,stop=None,*,adapter=None):
     with tempfile.TemporaryDirectory(prefix='fn-draft-') as tmp:
         f=Path(tmp)/'source.txt'
-        f.write_text(prompt(text,mode),encoding='utf8',newline='\n')
+        f.write_text(text if mode=='staged' else prompt(text,mode),encoding='utf8',newline='\n')
         cmd=[str(exe.resolve()),'--offline','-m',str(model.resolve()),'-f',str(f),'--no-conversation',
              '--no-display-prompt','--no-escape','--simple-io','--color','off','--no-warmup',
              '-t',str(threads()),'-tb',str(threads()),'-ngl','0','-c','1536','-b','1536','-ub','64','-n','184',
              '--no-context-shift','--temp','0','--seed','42','--no-repack']
+        if mode=='staged':
+            if adapter is None:adapter=ACTIVE
+            if adapter:
+                path,weight=adapter
+                if not 0 < weight <= 1:raise ValueError('专项权重系数无效')
+                # Resolve from the writer working directory when possible.
+                arg=os.path.relpath(path.resolve(),exe.resolve().parent)
+                cmd+=['--lora-scaled',arg+':'+str(weight)]
+            for flag,v in [('-c',2048),('-b',1024),('-ub',128),('-n',160)]:
+                cmd[cmd.index(flag)+1]=str(v)
         env={k:v for k,v in os.environ.items() if not k.upper().startswith(('LLAMA_','GGML_','HF_','CUDA_'))}
         env.update(OMP_NUM_THREADS='2',HF_HUB_OFFLINE='1')
         begin=time.perf_counter()
@@ -56,7 +66,7 @@ def run(exe,model,text,mode,stop=None):
             finally:
                 if proc.poll() is None:proc.kill();proc.communicate()
             if proc.returncode:raise RuntimeError('本地推理组件退出，代码 '+str(proc.returncode))
-            result=out.decode('utf8','replace').replace('<|im_end|>','').replace('<|endoftext|>','').replace(' [end of text]','').replace('\r','').strip()
+            result=out.decode('utf8','replace').split('[end of text]')[0].replace('<|im_end|>','').replace('<|endoftext|>','').replace(' [end of text]','').replace('\r','').strip()
 
             return dict(text=result,ended='[end of text]' in out.decode('utf8','replace'),seconds=round(time.perf_counter()-begin,2),
                         peakMiB=round(peak/1048576,1),privateMiB=round(commit/1048576,1))
@@ -66,11 +76,22 @@ VERSION='qwen25-15-q4-v2'
 ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 WRITER=ROOT/'Writer'
 if not getattr(sys,'frozen',False) and not WRITER.is_dir():
-    WRITER=ROOT.parent/'FrameNote42-Windows'/'Writer'
+    WRITER=ROOT.parent/'Windows'/'Writer'
+    if not WRITER.is_dir():WRITER=ROOT.parent.parent/'FrameNote42-Windows'/'Writer'
 EXE=WRITER/'llama-completion.exe'
 MODEL=WRITER/'qwen2.5-1.5b-instruct-q4_k_m.gguf'
 HASH='6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e'
+from course_weights import ADAPTER_HASH, STRENGTH
+if '--light' in sys.argv:STRENGTH=.55
+ADAPTER=WRITER/'lesson19.gguf'
+ACTIVE=False if '--base' in sys.argv else (ADAPTER,STRENGTH)
 checked=None
+def verify_weights():
+    if not ACTIVE:return
+    if not ADAPTER.is_file():raise ValueError('缺少课程微调权重，请完整解压 Writer 文件夹。')
+    with ADAPTER.open('rb') as f:
+        if hashlib.file_digest(f,'sha256').hexdigest()!=ADAPTER_HASH:
+            raise ValueError('课程微调权重校验失败，请使用完整离线包。')
 def available():
     return EXE.is_file() and MODEL.is_file() and MODEL.stat().st_size==1117320736
 
@@ -138,7 +159,11 @@ def plan(d,ctx,scope):
         selected=nt.select(rows,a,b,scope.startswith('r:'))
         if not selected:selected=nt.select(rows,a,b,True)
         board=[x for x in items if a<=x['t']<b]
-    key=digest_key([VERSION,d['mode'],selected,board])
+    signature=[VERSION,d['mode'],selected,board]
+    if scope=='-1' and d['mode']=='lesson':
+        import stages
+        signature.extend([stages.VERSION,(ADAPTER_HASH,STRENGTH) if ACTIVE else 'base',d.get('name',''),duration,[c['t'] for c in d['chapters']]])
+    key=digest_key(signature)
     return dict(a=a,b=b,rows=selected,items=board,key=key,scope=scope)
 
 def lookup(dbpath,d,cues):
@@ -220,7 +245,7 @@ def cautions(source,text,mode):
         if any(p not in text for p in people):reasons.append('可能遗漏负责人')
     return reasons
 
-def generate(dbpath,d,cues,section,stop,progress,force=False):
+def generate(dbpath,d,cues,section,stop,progress,force=False,staged=False):
     ctx=context(d,cues)
     mode=d['mode'];video=d['id']
     requested=plan(d,ctx,scope_id(d,section))
@@ -229,6 +254,13 @@ def generate(dbpath,d,cues,section,stop,progress,force=False):
     progress(1,'检查本地模型')
     verify()
     begin=time.monotonic()
+    if staged and mode=='lesson' and requested['scope']=='-1':
+        verify_weights()
+        import lesson_staged
+        item=lesson_staged.build(d,requested,stop,progress,sys.modules[__name__])
+        if stop.is_set():raise InterruptedError('总结已取消')
+        store_draft(dbpath,video,requested,item)
+        return item
     multi=requested['scope']=='-1' and len(d['chapters'])>1 and sum(len(x[2]) for x in rows)>520
     plans=[plan(d,ctx,scope_id(d,i)) for i in range(len(d['chapters']))] if multi else [requested]
     chunks=[list(nt.groups(p['rows'])) for p in plans]

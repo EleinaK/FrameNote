@@ -186,4 +186,3 @@ def respond(path,load,request):
             rows.append(x)
             if len(rows)>=8:break
         return dict(action=action,rows=rows,more=False,engine=engine,warning=warning)
-

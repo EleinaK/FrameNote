@@ -8,12 +8,12 @@ root.mkdir(exist_ok=True,parents=True)
 with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
  folder=Path(temp)
  argv=[str(Path(sys.argv[1]).resolve())] if len(sys.argv)>1 and sys.argv[1]!='source' else [sys.executable,str(HERE/'app.py')]
- proc=subprocess.Popen(argv+['--test'],env=dict(os.environ,FRAMENOTE_DATA=temp),creationflags=subprocess.CREATE_NO_WINDOW)
+ proc=subprocess.Popen(argv+['--test']+(['--light'] if '--light' in sys.argv else []),env=dict(os.environ,FRAMENOTE_DATA=temp),creationflags=subprocess.CREATE_NO_WINDOW)
  for _ in range(600):
     if (folder/'test-url').exists():break
     time.sleep(.1)
  url=(folder/'test-url').read_text()
- browser=pw.chromium.launch(channel='msedge',headless=True)
+ browser=pw.chromium.launch(channel='msedge',headless=True,args=['--disable-background-networking','--disable-sync','--disable-component-update','--no-first-run'])
  page=browser.new_page(viewport={'width':1440,'height':1000})
  page.set_default_timeout(60000)
  errors=[]
@@ -60,12 +60,22 @@ with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
     rootBox=page.locator('#draft41--1')
     original=rootBox.locator('p').first.inner_text()
     print('COURSE',original,flush=True)
-    rootBox.locator('.structured42 summary').click()
-    assert rootBox.locator('.structured42 strong').count()
+    assert rootBox.locator('.stage17').count()
+    assert 'R3 专项微调' in rootBox.inner_text()
+    assert page.evaluate('d.writer.saved[-1].stage.adapter.sha256.length===64')
+    assert page.evaluate('d.writer.saved[-1].stage.adapter.scale')==(.55 if '--light' in sys.argv else 1.)
+    assert '已在本机比对语义' in rootBox.inner_text(),rootBox.inner_text()
+    rootBox.locator('.tree17 > summary').click()
+    rootBox.locator('.tree17 details > summary').first.click()
+    assert rootBox.locator('.tree17 button').count()
     page.screenshot(path=str(root/'course42.png'))
-    rootBox.locator('.sources42 summary').click()
-    assert rootBox.locator('.source42').count()
-    rootBox.locator('.source42').first.click()
+    rootBox.locator('.tree17 button').first.click()
+    wait_until("Math.abs(v.currentTime-d.writer.saved[-1].stage.sections[0].points[0].t)<1.5")
+    rootBox.locator('.audit17 > summary').click()
+    assert rootBox.locator('.audit17 .row17').count()
+    page.set_viewport_size(dict(width=390,height=844))
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.set_viewport_size(dict(width=1440,height=1000))
     rootBox.locator('.edit42').click()
     edited='校订内容 <script>测试</script> 保留人工修改'
     page.fill('#draftText42',edited)
@@ -100,7 +110,7 @@ with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
     page.goto('about:blank')
     page.request.post(url.replace('/?','/quit?'),headers={'X-FrameNote':'1'},timeout=4000)
     proc.wait(timeout=20)
-    proc=subprocess.Popen(argv+['--test'],env=dict(os.environ,FRAMENOTE_DATA=temp),creationflags=subprocess.CREATE_NO_WINDOW)
+    proc=subprocess.Popen(argv+['--test']+(['--light'] if '--light' in sys.argv else []),env=dict(os.environ,FRAMENOTE_DATA=temp),creationflags=subprocess.CREATE_NO_WINDOW)
     for _ in range(600):
         next_url=(folder/'test-url').read_text()
         if next_url and next_url!=url:break
@@ -114,7 +124,7 @@ with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
     with page.expect_download() as save:click('guideExport')
     save.value.save_as(root/'draft42.html');idle()
     html=(root/'draft42.html').read_text('utf8')
-    assert '片段总结' in html and '&lt;script&gt;' in html and '<script>' not in html
+    assert '章节要点' in html and '片段总结' in html and '&lt;script&gt;' in html and '<script>' not in html
     page.evaluate("async()=>{d=await api('content/'+d.id,{chapters:[{t:0,title:''},{t:20,title:''}]});renderStudy()}")
     click('write41-0');done()
     assert page.is_visible('#draft41-0')
@@ -142,4 +152,3 @@ with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
     page.request.post(url.replace('/?','/quit?'),headers={'X-FrameNote':'1'},timeout=3000)
     browser.close()
     proc.wait(timeout=20)
-

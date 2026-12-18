@@ -118,9 +118,3 @@ class Local(unittest.TestCase):
         self.assertNotIn('周五下午',digest.outline(d))
         self.assertEqual(digest.fields('需要跟进'),('',''))
 if __name__=='__main__':unittest.main()
-
-
-
-
-
-

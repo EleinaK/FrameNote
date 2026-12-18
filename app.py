@@ -14,7 +14,7 @@ admission=threading.Lock()
 cancelled=set()
 leave=None
 
-ROOT=Path(os.environ.get('FRAMENOTE_DATA',Path(os.environ['LOCALAPPDATA'])/'FrameNote2')).resolve()
+ROOT=Path(os.environ.get('FRAMENOTE_DATA',Path(os.environ['LOCALAPPDATA'])/('FrameNoteCourseR4Base' if not generation.ACTIVE else 'FrameNoteCourseR4Light' if generation.STRENGTH==.55 else 'FrameNoteCourseR4'))).resolve()
 ROOT.mkdir(parents=True,exist_ok=True)
 TOKEN=secrets.token_urlsafe(24)
 app=Flask(__name__,static_folder=None)
@@ -248,7 +248,7 @@ def summarize(k):
     def worker():
         p,msg=100,'总结完成'
         try:
-            generation.generate(ROOT/'library.db',d,digest.visible(d,False),section,stop,progress,force)
+            generation.generate(ROOT/'library.db',d,digest.visible(d,False),section,stop,progress,force,staged=True)
         except Exception as err:
             p,msg=-1,str(err)
         finally:
@@ -399,13 +399,3 @@ if __name__=='__main__':
             subprocess.Popen([str(edge),'--app='+url,'--window-size=1460,970'])
         else:webbrowser.open(url)
     server.serve_forever()
-
-
-
-
-
-
-
-
-
-

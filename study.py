@@ -174,6 +174,16 @@ def illustration(folder,d,out):
             if entry.get('stale') and not entry.get('edited'):return
             put('<blockquote><b>'+esc(label)+(' · 已校订' if entry.get('edited') else ' · 草稿')+'</b><p>'+esc(entry['text'])+'</p><small>'+esc(entry['source'])+' · 请核对原文　'+esc(' · '.join(entry['warnings']))+'</small></blockquote>')
             if entry.get('stale'):return
+            if entry.get('stage'):
+                st=entry['stage']
+                put('<h3>章节要点</h3><small>对应生成稿，语义与条件比对仅供回查。</small>')
+                for sec in st['sections']:
+                    put('<b>第 '+str(sec['number'])+' 章</b>')
+                    if sec['reason']:put('<p>'+esc(sec['reason'])+'</p>')
+                    for z in sec['points']:
+                        label={'match':'有相近表述','partial':'可能未写全','weak':'未找到相近表述'}[z['status']]
+                        put('<p><small>'+clock(z['t'])+' · '+esc(z.get('role','讲解'))+' · '+label+'</small> '+esc(z['s'])+'</p>')
+                return
             for block in entry.get('blocks',[]):
                 put('<h3>'+esc(block['title'])+'</h3>')
                 for x in block['entries']:
@@ -209,4 +219,3 @@ def illustration(folder,d,out):
         for r in images.values():
             if r['note'] or r.get('manual'):figure(r)
         put('</html>')
-

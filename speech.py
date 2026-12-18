@@ -141,5 +141,3 @@ def parse(raw,dur):
         if a<b and s:rows.append(dict(start=a,end=b,text=s))
     if not rows: raise ValueError('没有找到视频时长内的有效 SRT / VTT 字幕')
     return validate(rows,dur)
-
-

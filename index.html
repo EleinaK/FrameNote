@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote 4.2</title><style>*{box-sizing:border-box}body{--bg:#f6f8f9;--card:white;--ink:#162429;--muted:#66767d;--rule:#e2e8e9;--accent:#007967;--soft:#e5f5ef;--hover:#f0f4f5;--shadow:0 3px 15px #16353705;--red:#b44539;margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;accent-color:#007e68}
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote · R4 离线课程版</title><style>*{box-sizing:border-box}body{--bg:#f6f8f9;--card:white;--ink:#162429;--muted:#66767d;--rule:#e2e8e9;--accent:#007967;--soft:#e5f5ef;--hover:#f0f4f5;--shadow:0 3px 15px #16353705;--red:#b44539;margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;accent-color:#007e68}
 body.dark{color-scheme:dark;--bg:#111719;--card:#1b2225;--ink:#f2f6f7;--muted:#a0b1b7;--rule:#303c40;--accent:#73dbc3;--soft:#193933;--hover:#243033;--red:#ff9589}
 header,.brand,.line,button,.tabs,.playback,label,#modes{display:flex;align-items:center;gap:9px}header{background:var(--card);height:68px;padding:0 3vw;border-bottom:1px solid var(--rule)}.brand{font-size:20px;font-weight:700;letter-spacing:-.85px}.grow{flex:1;min-width:0}small,.muted,label,#scope{font-size:13px;color:var(--muted)}h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.5px}h2{font-size:18px}b{font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit;min-width:0;border:1px solid transparent;border-radius:9px;background:transparent;outline-offset:2px}button,input,textarea,select{padding:8px 12px}button,select,input[type=checkbox],label{cursor:pointer}button{justify-content:center;gap:7px;line-height:1.4;transition:background .15s,color .15s}button svg{width:18px;height:18px;flex:none}button:hover,.on{background:var(--hover);color:var(--accent)}button:focus-visible{outline:2px solid var(--accent)}button:disabled{opacity:.4}button.primary{color:white;background:#007966;font-weight:600;padding:9px 18px}button.primary:hover{background:#006655}.danger,#remove,#warn{color:var(--red)}input,textarea,select{background:var(--bg);border-color:var(--rule)}input[type=checkbox]{margin:0;width:15px;height:15px}textarea{resize:vertical;width:100%}input:focus,textarea:focus,select:focus{outline:1px solid var(--accent)}[hidden]{display:none!important}
@@ -163,8 +163,23 @@ dialog#lab{--card:#141f2c;--bg:#0b121c;--ink:#e9f2f7;--muted:#9cb1c4;--rule:#283
 #entries .unit40 button[id^="write41"]{margin-left:auto;font-size:13px;color:var(--accent);font-weight:500}
 #clips .line{flex-wrap:wrap}
 @media(max-width:600px){#rangeForm42 .line{gap:4px}#entries .draft41{padding:12px}#entries .draft41 .line{gap:5px}}
+.stage17{margin-top:12px;border-top:1px solid var(--rule);padding-top:12px}
+.stage17 .flow17{display:grid;grid-template-columns:repeat(3,1fr);padding:9px 0;background:var(--soft);border-radius:10px}
+.flow17>div{padding:0 12px;border-right:1px solid var(--rule);display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.flow17>div:last-child{border:0}
+.flow17 b{color:var(--accent);font:600 16px Consolas,monospace}
+#entries .flow17 small,#entries .stage17 .line small{margin:0}
+.stage17 summary{font-weight:600;padding:5px 0}
+.stage17 details details{margin-left:6px;padding-left:10px;border-left:2px solid var(--rule)}
+.stage17 details details summary{font-weight:400}
+.stage17 .row17{font-size:14px;color:var(--ink);padding:10px 0;border-top:1px solid var(--rule);margin-top:6px;line-height:1.72}
+.stage17 .row17 .line{margin:0 0 6px}
+#entries .stage17 .cue17{font:600 12px Consolas,monospace;color:var(--accent);background:var(--soft);padding:5px 8px;border-radius:7px}
+#entries .stage17 .cue17:hover{background:var(--accent);color:var(--card)}
+.stage17 .attention17{color:#98601e}.stage17 .audit17 button{margin-top:6px}
+@media(max-width:580px){.flow17>div{display:grid;gap:3px;text-align:center;padding:0 3px}}
 </style>
-<header><div class="brand" title="基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote"><svg viewBox="0 0 34 34" width="33" height="33"><rect width="34" height="34" rx="10" fill="#007864"/><path d="M8 14v6m6-12v18m6-15v12m6-9v6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>FrameNote<small class="v31">4.2</small></div>
+<header><div class="brand" title="基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote"><svg viewBox="0 0 34 34" width="33" height="33"><rect width="34" height="34" rx="10" fill="#007864"/><path d="M8 14v6m6-12v18m6-15v12m6-9v6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>FrameNote<small class="v31">R4</small></div>
 <div class="grow"></div><button id="lookup40" hidden title="全局搜索与本地问答 · Ctrl + K" data-icon="search40"><span>搜索与问答</span></button><button id="library" hidden data-icon="history">历史</button><button id="addFile" hidden data-icon="plus">导入</button><button id="share" class="primary" hidden data-icon="download">导出</button>
 <div class="menuhost"><button id="more" data-icon="more" title="更多" aria-label="更多"></button><div class="menu" id="mainmenu" hidden>
 <button hidden id="changeMode"></button><button id="cfg" data-icon="settings">分析设置</button><button id="theme" data-icon="moon">切换主题</button><button id="del" hidden class="danger" data-icon="trash">移除记录</button><button id="about31">关于 FrameNote</button><button id="quit">退出应用</button></div></div></header>
@@ -214,7 +229,7 @@ dialog#lab{--card:#141f2c;--bg:#0b121c;--ink:#e9f2f7;--muted:#9cb1c4;--rule:#283
 <div id="entries"></div><div id="cards" hidden></div>
 <div id="notefoot" class="line" hidden><small id="count" class="grow"></small><button id="all">全选可见</button><button id="none">取消可见</button></div>
 </section></div></div></main>
-<dialog id="product31"><div class="line"><h2 class="grow">FrameNote 4.2</h2><button data-close>关闭</button></div><p>基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote</p><small>本地处理 · 画面识别 / 语音识别 / 字幕对齐</small></dialog>
+<dialog id="product31"><div class="line"><h2 class="grow">FrameNote · R4 离线课程版</h2><button data-close>关闭</button></div><p>基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote</p><small>离线运行。R3 权重仅用于授课模式的整讲总结。生成后展开“检查总结原句与依据”，可以查看未校验的模型原稿。</small></dialog>
 <dialog id="finder40"><div class="line"><h2 class="grow">搜索与问答</h2><button data-close data-icon="x" aria-label="关闭"></button></div>
 <form id="form40"><div class="line"><select id="intent40" aria-label="搜索方式"><option value="literal">关键词搜索</option><option value="ask">离线问答</option></select>
 <select id="scope40" aria-label="搜索范围"><option value="all">全部视频</option><option value="one">当前视频</option></select></div>
@@ -544,6 +559,76 @@ async function copy42(item,btn){
  try{await navigator.clipboard.writeText(item.text);btn.textContent='已复制';setTimeout(()=>btn.textContent='复制',1500)}
  catch(e){edit42(item,'选中文字后复制');$('draftText42').select()}
 }
+function stagedPanel(pane,item){
+ const data=item.stage
+ const old=item.stale
+ const label={weak:'未找到相近表述',partial:'可能未写全',match:'有相近表述'}
+ const box=el('div','','stage17')
+ if(old||item.edited)box.append(el('small',old?'以下依据来自更改前的章节和字幕。':'以下比对基于模型生成稿，不含手工校订。'))
+ const line=el('div','','flow17')
+ for(const [tag,num] of [['章节',data.sections.length],['提取要点',data.count],['用于归纳',data.used]]){
+  const cell=el('div')
+  cell.append(el('small',tag),el('b',String(num)))
+  line.append(cell)
+ }
+ if(data.version===3)box.append(el('small',data.adapter?'Qwen2.5 1.5B · R3 专项微调 × '+String(data.adapter.scale)+' · 本机运行':'Qwen2.5 1.5B · 基础模型对照 · 本机运行'))
+ box.append(line,el('small',data.semantic?'已在本机比对语义、术语和条件。':'语义模型不可用，本次仅比对词语和条件。'))
+ function chip(t){
+  const b=action(fmt(t)+'  ▶',()=>seek(t))
+  b.className='cue17';b.disabled=!!old
+  b.title='跳到这一段讲解';return b
+ }
+ function point(z,brief){
+  const row=el('div','','row17')
+  const head=el('div','','line')
+  head.append(chip(z.t),el('small','第 '+z.chapter+' 章 · '+(z.role?z.role+' · ':'')+label[z.status],z.status==='match'?'':'attention17'))
+  row.append(head,el('div',z.s))
+  if(z.qualifiers.length)row.append(el('small','请核对条件用语　'+z.qualifiers.join('、')))
+  if(!brief){
+   const more=el('details')
+   more.append(el('summary',z.kind+'原文 · '+(z.used?'已用于归纳':'仅参与检查')),el('div',z.raw))
+   if(z.related)more.append(el('small','总结中的相近句'),el('div',z.related))
+   if(z.why)more.append(el('small',z.why+' · 仅供回查'))
+   row.append(more)
+  }
+  return row
+ }
+ if(data.reminders.length){
+  const notice=el('details','','rem17')
+  notice.open=!old&&!item.edited
+  notice.append(el('summary','优先核对的要点 · '+data.reminders.length))
+  notice.append(el('small','这些要点可能漏写了条件，或未在总结中找到对应句。点击时间回听。'))
+  for(const z of data.reminders)notice.append(point(z,true))
+  box.append(notice)
+ }else box.append(el('small','未筛出优先回看的要点。仍有可能遗漏内容。'))
+ const tree=el('details','','tree17')
+ tree.append(el('summary','逐章查看 · '+data.count+' 条要点'),el('small','即使表述相近，也请核对事实。随堂题和缺少讲解的章节单独标记。'))
+ for(const sec of data.sections){
+  const part=el('details'),summary=el('summary')
+  summary.textContent='第 '+sec.number+' 章　'+fmt(sec.start)+' – '+fmt(sec.end)+'　'+(sec.reason||sec.points.length+' 条')
+  part.append(summary)
+  if(sec.reason)part.append(chip(sec.start),el('small',sec.reason))
+  for(const z of sec.points)part.append(point(z,false))
+  tree.append(part)
+ }
+ box.append(tree)
+ const audit=el('details','','audit17')
+ audit.append(el('summary','检查总结原句与依据'),el('small','待核对的句子已从正文移出。讲稿摘录会清理口头语和术语，省略处标有省略号。这里保留原始文字。'))
+ for(const c of data.claims){
+  const wrap=el('div','','row17')
+  wrap.append(el('div',c.text))
+  const note={duplicate:'已去重',quote:'改用带标记的讲稿',check:'待核对',keep:''}[c.action]
+  if(c.notes.length||note)wrap.append(el('small',[note,...c.notes].filter(Boolean).join(' · '),'attention17'))
+  for(const z of [...c.replacement,c.nearest])wrap.append(chip(z.t),el('small',z.raw||z.s))
+  audit.append(wrap)
+ }
+ const raw=el('details')
+ raw.append(el('summary','原始输出'),el('p',data.original))
+ audit.append(raw);box.append(audit)
+ box.append(el('small',item.model+' · '+item.threads+' 线程 · '+item.seconds+' 秒 · 模型峰值 '+item.peakMiB+' MiB'))
+ pane.append(box)
+}
+
 function draft41(box,section){
  const w=d.writer,whole=section===-1,isRange=typeof section==='object',item=isRange?section:w.saved[section]
  const target=isRange?[item.start,item.end]:section
@@ -553,19 +638,19 @@ function draft41(box,section){
    if(whole)box.append(el('small',w.ready?'需要可用字幕或画面文字。':'请完整解压离线包并保留 Writer 文件夹。'))
    return
   }
-  const btn=action(whole?'生成视频总结':d.mode==='meeting'?'归纳议题':'归纳本章',()=>summarize41(section))
+  const btn=action(whole?(d.mode==='lesson'?'生成整讲总结':'生成视频总结'):d.mode==='meeting'?'归纳议题':'归纳本章',()=>summarize41(section))
   btn.id='write41-'+section
   if(!whole){box.append(btn);return}
   btn.className='make41'
   const pane=el('div','','draft41'),bar=el('div','','line')
   const rangeBtn=action('选段总结',openRange42);rangeBtn.id='range42'
   bar.append(btn,rangeBtn,el('span','','grow'),el('small','离线 · 1.5B'))
-  pane.append(bar,el('small','依据'+w.source+'归纳，可继续播放和记录笔记。'))
+  pane.append(bar,el('small',d.mode==='lesson'?'提取章节要点 → 归纳整讲 → 检查遗漏':'依据'+w.source+'归纳，可继续播放和记录笔记。'))
   box.append(pane);return
  }
  const pane=el('div','','draft41'),bar=el('div','','line')
  pane.id='draft41-'+uid
- const title=isRange?fmt(item.start)+' – '+fmt(item.end):whole?'视频总结':d.mode==='meeting'?'议题总结':'本章总结'
+ const title=isRange?fmt(item.start)+' – '+fmt(item.end):whole?(item.stage?'整讲总结':'视频总结'):d.mode==='meeting'?'议题总结':'本章总结'
  bar.append(el('b',title+(item.edited?' · 已校订':' · 草稿')),el('span','','grow'),el('small',item.source))
  pane.append(bar,el('p',item.text))
  const warnings=el('small',item.warnings.length?item.warnings.join(' · ')+'，请核对原文。':item.edited?'已保留手工校订。':'由本地模型生成，请核对原文。')
@@ -586,6 +671,7 @@ function draft41(box,section){
  }
  if(isRange)tools.append(action('移除',()=>{if(confirm('移除此片段总结和校订稿？'))review42(item,'remove').catch(e=>alert(e.message))}))
  pane.append(tools)
+ if(item.stage){stagedPanel(pane,item);box.append(pane);return}
  if(item.blocks.length&&!item.stale){
   const details=el('details','','structured42');details.id='structure-'+uid
   details.append(el('summary',d.mode==='meeting'?'会议事项 · 按类型核对':'知识要点 · 对照原文'))
@@ -1811,15 +1897,3 @@ function statisticsView(){
 }
 
 </script></html>
-
-
-
-
-
-
-
-
-
-
-
-

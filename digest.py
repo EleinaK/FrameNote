@@ -140,6 +140,9 @@ def transition(left,right,gap,slide=False):
             min(2,max(0,gap)*.85)+1.0*distinct-.65*left.endswith(('，','、','：')))
 
 def lecture_sections(docs,times,duration):
+    if len(docs)>=12 and duration>=60:
+        from lecture_flow import sections
+        return sections(docs,times,duration)
     if not docs:return [dict(t=0.,title='')]
     events=[]
     recap=False
@@ -672,15 +675,3 @@ def outline(d):
             if x['edited'] and x['text']!=x['original']:lines.append('原句　'+x['original'])
     if not items:lines.append('暂无可用文字。')
     return '\n'.join(lines)
-
-
-
-
-
-
-
-
-
-
-
-

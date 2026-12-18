@@ -76,4 +76,3 @@ def clip(folder,spans,out,duration):
     listing=out.parent/'parts.txt'
     listing.write_text('\n'.join(parts),'ascii')
     run('-f','concat','-safe','1','-i',listing,'-c','copy','-movflags','+faststart',out)
-

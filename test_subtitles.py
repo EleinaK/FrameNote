@@ -76,4 +76,3 @@ with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
     page.request.post(url.replace('/?','/quit?'),headers={'X-FrameNote':'1'},timeout=3000)
     browser.close()
     proc.wait(timeout=20)
-

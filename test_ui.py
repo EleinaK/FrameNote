@@ -278,14 +278,3 @@ with tempfile.TemporaryDirectory() as td,sync_playwright() as pw:
             try: proc.wait(10)
             except subprocess.TimeoutExpired: proc.terminate()
     browser.close()
-
-
-
-
-
-
-
-
-
-
-

@@ -93,4 +93,3 @@ class Database(unittest.TestCase):
             db.execute("DELETE FROM library")
             self.assertFalse(db.execute('SELECT * FROM resume42').fetchall())
         db.close()
-
