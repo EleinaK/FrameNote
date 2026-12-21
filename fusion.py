@@ -2,8 +2,8 @@
 import bisect,re
 from collections import Counter
 
-TITLE='基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote'
-VERSION='4.2'
+TITLE='基于多模态信息融合的会议及授课类视频解析与笔记生成系统'
+VERSION='R4 Connect'
 def norm(text):
     return ''.join(re.findall(r'[a-z0-9\u3400-\u9fff]',text.lower()))
 

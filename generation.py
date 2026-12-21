@@ -115,9 +115,17 @@ import notes42 as nt
 import math
 import digest
 
+DRAFTS={'local':'drafts42','api':'api_drafts','dsh':'dsh_drafts'}
+
 def setup(db):
     db.executescript("""
     CREATE TABLE IF NOT EXISTS drafts42(video TEXT,scope TEXT,key TEXT,record TEXT,PRIMARY KEY(video,scope));
+    CREATE TABLE IF NOT EXISTS api_drafts(video TEXT,scope TEXT,key TEXT,record TEXT,PRIMARY KEY(video,scope));
+    CREATE TABLE IF NOT EXISTS dsh_drafts(video TEXT,scope TEXT,key TEXT,record TEXT,PRIMARY KEY(video,scope));
+    CREATE TRIGGER IF NOT EXISTS clear_connect AFTER DELETE ON library BEGIN
+        DELETE FROM api_drafts WHERE video=old.id;
+        DELETE FROM dsh_drafts WHERE video=old.id;
+    END;
     CREATE TABLE IF NOT EXISTS pieces42(video TEXT,key TEXT,record TEXT,PRIMARY KEY(video,key));
     CREATE TABLE IF NOT EXISTS resume42(video TEXT PRIMARY KEY,position REAL,stamp REAL);
     CREATE TRIGGER IF NOT EXISTS clear42 AFTER DELETE ON library BEGIN
@@ -166,13 +174,14 @@ def plan(d,ctx,scope):
     key=digest_key(signature)
     return dict(a=a,b=b,rows=selected,items=board,key=key,scope=scope)
 
-def lookup(dbpath,d,cues):
+def lookup(dbpath,d,cues,provider='local'):
+    table=DRAFTS[provider]
     ctx=context(d,cues)
     rows,_=ctx
     found={};ranges=[];old=[]
     scopes={scope_id(d,i):str(i) for i in range(-1,len(d['chapters']))}
     with closing(sqlite3.connect(dbpath)) as db:
-        records=db.execute('SELECT scope,key,record FROM drafts42 WHERE video=? ORDER BY rowid DESC',(d['id'],))
+        records=db.execute(f'SELECT scope,key,record FROM {table} WHERE video=? ORDER BY rowid DESC',(d['id'],))
         for scope,key,raw in records:
             item=json.loads(raw)
             if scope.startswith('archive:') or item['mode']!=d['mode']:
@@ -190,12 +199,13 @@ def lookup(dbpath,d,cues):
                 item['warnings']=['原文已改变，建议重新生成']
             if is_range:ranges.append(item)
             else:found[scopes[scope]]=item
-    return dict(ready=available(),source=nt.source(rows),count=len(rows),saved=found,ranges=ranges,archived=old)
+    return dict(provider=provider,ready=provider!='local' or available(),source=nt.source(rows),count=len(rows),saved=found,ranges=ranges,archived=old)
 
-def review(dbpath,k,scope,action,text,revision):
+def review(dbpath,k,scope,action,text,revision,provider='local'):
+    table=DRAFTS[provider]
     with closing(sqlite3.connect(dbpath,timeout=10)) as db,db:
         db.execute('BEGIN IMMEDIATE')
-        row=db.execute('SELECT record FROM drafts42 WHERE video=? AND scope=?',(k,scope)).fetchone()
+        row=db.execute(f'SELECT record FROM {table} WHERE video=? AND scope=?',(k,scope)).fetchone()
         if not row:raise ValueError('找不到这份总结，请刷新')
         item=json.loads(row[0])
         if item['revision']!=revision:raise ValueError('这份总结刚刚有更新，请刷新后操作')
@@ -206,27 +216,28 @@ def review(dbpath,k,scope,action,text,revision):
         elif action=='restore':item['edited']=False
         elif action=='recover' and item.get('manual'):item['edited']=True
         elif action=='remove' and scope.startswith('r:'):
-            db.execute('DELETE FROM drafts42 WHERE video=? AND scope=?',(k,scope))
+            db.execute(f'DELETE FROM {table} WHERE video=? AND scope=?',(k,scope))
             return
         else:raise ValueError('未知操作')
         item['text']=item['manual'] if item['edited'] else item['generated']
         item['revision']=str(time.time_ns())
-        db.execute('UPDATE drafts42 SET record=? WHERE video=? AND scope=?',(json.dumps(item,ensure_ascii=False),k,scope))
+        db.execute(f'UPDATE {table} SET record=? WHERE video=? AND scope=?',(json.dumps(item,ensure_ascii=False),k,scope))
 
-def store_draft(path,k,spec,item):
+def store_draft(path,k,spec,item,provider='local'):
+    table=DRAFTS[provider]
     with closing(sqlite3.connect(path,timeout=10)) as db,db:
         db.execute('BEGIN IMMEDIATE')
         if not db.execute('SELECT 1 FROM library WHERE id=?',(k,)).fetchone():raise InterruptedError('视频已删除')
-        prior=db.execute('SELECT record FROM drafts42 WHERE video=? AND scope=?',(k,spec['scope'])).fetchone()
+        prior=db.execute(f'SELECT record FROM {table} WHERE video=? AND scope=?',(k,spec['scope'])).fetchone()
         if prior:
             prev=json.loads(prior[0])
             if prev.get('manual') and prev['mode']!=item['mode']:
-                db.execute('UPDATE drafts42 SET scope=? WHERE video=? AND scope=?',('archive:'+prev['revision'],k,spec['scope']))
+                db.execute(f'UPDATE {table} SET scope=? WHERE video=? AND scope=?',('archive:'+prev['revision'],k,spec['scope']))
             elif prev.get('manual'):
                 item.update(manual=prev['manual'],edited=prev['edited'])
                 if item['edited']:item['text']=item['manual']
         item['revision']=str(time.time_ns())
-        db.execute('INSERT OR REPLACE INTO drafts42 VALUES(?,?,?,?)',
+        db.execute(f'INSERT OR REPLACE INTO {table} VALUES(?,?,?,?)',
                    (k,spec['scope'],spec['key'],json.dumps(item,ensure_ascii=False)))
 
 def threads():

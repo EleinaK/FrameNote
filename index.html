@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote · R4 离线课程版</title><style>*{box-sizing:border-box}body{--bg:#f6f8f9;--card:white;--ink:#162429;--muted:#66767d;--rule:#e2e8e9;--accent:#007967;--soft:#e5f5ef;--hover:#f0f4f5;--shadow:0 3px 15px #16353705;--red:#b44539;margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;accent-color:#007e68}
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基于多模态信息融合的会议及授课类视频解析与笔记生成系统</title><style>*{box-sizing:border-box}body{--bg:#f6f8f9;--card:white;--ink:#162429;--muted:#66767d;--rule:#e2e8e9;--accent:#007967;--soft:#e5f5ef;--hover:#f0f4f5;--shadow:0 3px 15px #16353705;--red:#b44539;margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;accent-color:#007e68}
 body.dark{color-scheme:dark;--bg:#111719;--card:#1b2225;--ink:#f2f6f7;--muted:#a0b1b7;--rule:#303c40;--accent:#73dbc3;--soft:#193933;--hover:#243033;--red:#ff9589}
 header,.brand,.line,button,.tabs,.playback,label,#modes{display:flex;align-items:center;gap:9px}header{background:var(--card);height:68px;padding:0 3vw;border-bottom:1px solid var(--rule)}.brand{font-size:20px;font-weight:700;letter-spacing:-.85px}.grow{flex:1;min-width:0}small,.muted,label,#scope{font-size:13px;color:var(--muted)}h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:-.5px}h2{font-size:18px}b{font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit;min-width:0;border:1px solid transparent;border-radius:9px;background:transparent;outline-offset:2px}button,input,textarea,select{padding:8px 12px}button,select,input[type=checkbox],label{cursor:pointer}button{justify-content:center;gap:7px;line-height:1.4;transition:background .15s,color .15s}button svg{width:18px;height:18px;flex:none}button:hover,.on{background:var(--hover);color:var(--accent)}button:focus-visible{outline:2px solid var(--accent)}button:disabled{opacity:.4}button.primary{color:white;background:#007966;font-weight:600;padding:9px 18px}button.primary:hover{background:#006655}.danger,#remove,#warn{color:var(--red)}input,textarea,select{background:var(--bg);border-color:var(--rule)}input[type=checkbox]{margin:0;width:15px;height:15px}textarea{resize:vertical;width:100%}input:focus,textarea:focus,select:focus{outline:1px solid var(--accent)}[hidden]{display:none!important}
@@ -178,11 +178,27 @@ dialog#lab{--card:#141f2c;--bg:#0b121c;--ink:#e9f2f7;--muted:#9cb1c4;--rule:#283
 #entries .stage17 .cue17:hover{background:var(--accent);color:var(--card)}
 .stage17 .attention17{color:#98601e}.stage17 .audit17 button{margin-top:6px}
 @media(max-width:580px){.flow17>div{display:grid;gap:3px;text-align:center;padding:0 3px}}
+#connectOpen{background:var(--soft);color:var(--accent);padding-inline:12px;font-size:13px;font-weight:600}
+dialog.connectDialog{width:min(490px,94vw);padding:23px 25px;max-height:91dvh;overflow:auto;border:1px solid var(--rule);border-radius:18px}
+.connectDialog h2{font-size:20px;margin:0}
+.connectDialog label{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:none;justify-items:stretch;gap:6px;font-weight:600;color:var(--ink);margin-top:15px}
+.connectDialog label input,.connectDialog label select{display:block;max-width:none;margin:0;justify-self:stretch;width:100%;min-width:0;font-size:14px;font-weight:400;height:41px;padding:7px 10px;border:1px solid var(--rule);border-radius:9px;background:var(--bg);color:var(--ink)}
+.connectDialog small,.connectDialog p{display:block;line-height:1.65;font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:6px 0 0}
+#connectHint{margin-top:16px}
+#providerStatus:empty{display:none}
+.connectDialog .connectActions .primary{width:auto;margin:0;flex:0 0 auto;padding:8px 19px}.connectActions{border-top:1px solid var(--rule);padding-top:15px;margin-top:18px}
+#probeProvider{color:var(--accent);background:var(--soft)}
+#sendPreview{width:min(620px,94vw)}
+#sendTarget{font-weight:600;color:var(--ink);margin-top:15px}
+#sendBody{font:inherit;line-height:1.75;white-space:pre-wrap;max-height:35dvh;overflow:auto;padding:12px 15px;border-radius:9px;background:var(--bg);overflow-wrap:anywhere}
+.providerLabel{overflow-wrap:anywhere;max-width:100%;font-size:12px;color:var(--accent);padding:3px}
+@media(max-width:940px){#connectOpen,header .v31{display:none}}
+@media(max-width:540px){dialog.connectDialog{padding:18px}.connectActions{gap:4px}.connectActions button{padding:7px 9px}}
 </style>
-<header><div class="brand" title="基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote"><svg viewBox="0 0 34 34" width="33" height="33"><rect width="34" height="34" rx="10" fill="#007864"/><path d="M8 14v6m6-12v18m6-15v12m6-9v6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>FrameNote<small class="v31">R4</small></div>
-<div class="grow"></div><button id="lookup40" hidden title="全局搜索与本地问答 · Ctrl + K" data-icon="search40"><span>搜索与问答</span></button><button id="library" hidden data-icon="history">历史</button><button id="addFile" hidden data-icon="plus">导入</button><button id="share" class="primary" hidden data-icon="download">导出</button>
+<header><div class="brand" title="基于多模态信息融合的会议及授课类视频解析与笔记生成系统"><svg viewBox="0 0 34 34" width="33" height="33"><rect width="34" height="34" rx="10" fill="#007864"/><path d="M8 14v6m6-12v18m6-15v12m6-9v6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>FrameNote<small class="v31">R4 Connect</small></div>
+<div class="grow"></div><button id="connectOpen">总结模型 · 离线</button><button id="lookup40" hidden title="全局搜索与本地问答 · Ctrl + K" data-icon="search40"><span>搜索与问答</span></button><button id="library" hidden data-icon="history">历史</button><button id="addFile" hidden data-icon="plus">导入</button><button id="share" class="primary" hidden data-icon="download">导出</button>
 <div class="menuhost"><button id="more" data-icon="more" title="更多" aria-label="更多"></button><div class="menu" id="mainmenu" hidden>
-<button hidden id="changeMode"></button><button id="cfg" data-icon="settings">分析设置</button><button id="theme" data-icon="moon">切换主题</button><button id="del" hidden class="danger" data-icon="trash">移除记录</button><button id="about31">关于 FrameNote</button><button id="quit">退出应用</button></div></div></header>
+<button hidden id="changeMode"></button><button id="connectMenu">总结模型</button><button id="cfg" data-icon="settings">分析设置</button><button id="theme" data-icon="moon">切换主题</button><button id="del" hidden class="danger" data-icon="trash">移除记录</button><button id="about31">关于 FrameNote</button><button id="quit">退出应用</button></div></div></header>
 <main>
 <div id="status" role="status" hidden><div id="live" hidden><div class="line"><b>本地分析</b><span class="grow"></span><span id="liveclock"></span></div><div id="pipeline"></div></div><div class="line"><b id="msg" class="grow"></b><button hidden id="cancel">取消分析</button><button id="dismiss" hidden>关闭</button></div><div id="jobs40" hidden></div><button id="stop40" hidden>停止全部</button><progress hidden id="progress" max="100"></progress></div>
 <section id="intro">
@@ -229,7 +245,30 @@ dialog#lab{--card:#141f2c;--bg:#0b121c;--ink:#e9f2f7;--muted:#9cb1c4;--rule:#283
 <div id="entries"></div><div id="cards" hidden></div>
 <div id="notefoot" class="line" hidden><small id="count" class="grow"></small><button id="all">全选可见</button><button id="none">取消可见</button></div>
 </section></div></div></main>
-<dialog id="product31"><div class="line"><h2 class="grow">FrameNote · R4 离线课程版</h2><button data-close>关闭</button></div><p>基于多模态信息融合的会议及授课类视频解析与笔记生成系统——FrameNote</p><small>离线运行。R3 权重仅用于授课模式的整讲总结。生成后展开“检查总结原句与依据”，可以查看未校验的模型原稿。</small></dialog>
+<dialog id="connectPanel" class="connectDialog" aria-labelledby="connectHeading">
+ <div class="line"><h2 id="connectHeading" class="grow">总结模型</h2><button data-close aria-label="关闭" data-icon="x"></button></div>
+ <label>生成方式<select id="providerKind">
+  <option value="local">本机离线 · Qwen2.5 1.5B</option>
+  <option value="api">API Key · OpenAI 兼容接口</option>
+  <option value="dsh">本机 dsh · DeepSeek Harness</option>
+ </select></label>
+ <div id="apiFields" hidden>
+  <label>接口地址<input id="apiUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://…/v1"></label>
+  <small>填写服务商的 Base URL 或完整的 /chat/completions 地址。</small>
+  <label>模型 ID<input id="apiModel" autocomplete="off" spellcheck="false" placeholder="填写服务商提供的模型名称"></label>
+  <label>API Key<input type="password" id="apiSecret" autocomplete="new-password" spellcheck="false" placeholder="仅保留到切换方式或退出"></label>
+ </div>
+ <p id="connectHint"></p>
+ <small id="providerStatus" role="status"></small>
+ <div class="line connectActions"><button id="probeProvider">测试连接</button><span class="grow"></span><button data-close>取消</button><button class="primary" id="saveProvider">应用</button></div>
+</dialog>
+<dialog id="sendPreview" class="connectDialog" aria-labelledby="previewTitle">
+ <div class="line"><h2 class="grow" id="previewTitle">确认发送文字</h2><button data-close data-icon="x" aria-label="关闭"></button></div>
+ <p id="sendTarget"></p><small id="sendCount"></small><pre id="sendBody"></pre>
+ <small>仅向所选服务发送上方素材和总结指令。长文分段后会再发送分段草稿进行合并。不会上传视频、音频或图片。服务商可能留存文字并计费。</small>
+ <div class="line connectActions"><span class="grow"></span><button id="denySend" data-close>取消</button><button id="allowSend" class="primary">确认发送并总结</button></div>
+</dialog>
+<dialog id="product31"><div class="line"><h2 class="grow">FrameNote · R4 Connect</h2><button data-close>关闭</button></div><p>基于多模态信息融合的会议及授课类视频解析与笔记生成系统</p><small>默认离线。API 或 dsh 仅在确认后接收文本，各自保存草稿。离线的 R3 权重仅用于授课模式的整讲总结。生成后展开“检查总结原句与依据”，可以查看未校验的模型原稿。</small></dialog>
 <dialog id="finder40"><div class="line"><h2 class="grow">搜索与问答</h2><button data-close data-icon="x" aria-label="关闭"></button></div>
 <form id="form40"><div class="line"><select id="intent40" aria-label="搜索方式"><option value="literal">关键词搜索</option><option value="ask">离线问答</option></select>
 <select id="scope40" aria-label="搜索范围"><option value="all">全部视频</option><option value="one">当前视频</option></select></div>
@@ -431,6 +470,92 @@ window.addEventListener('pagehide',()=>remember42(true))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)remember42(true)})
 
 let running42=null,work42=null,editor42=null,range42=null
+let modelConfig={kind:'local',label:'离线 · 1.5B'}
+function providerView(config){
+ modelConfig=config
+ const name=config.kind==='api'?'API':config.kind==='dsh'?'dsh':'离线'
+ $('connectOpen').textContent='总结模型 · '+name
+ $('connectOpen').title=config.label
+ $('connectMenu').textContent='总结模型 · '+name
+}
+function showProviderFields(){
+ const k=$('providerKind').value
+ $('apiFields').hidden=k!=='api'
+ $('probeProvider').hidden=k==='local'
+ $('providerStatus').textContent=''
+ $('providerStatus').style.color=''
+ $('connectHint').textContent=k==='api'?'密钥仅在本次运行的内存中保留，退出或切换方式即清除。测试会发送一条固定短句，可能计费。生成前可预览文字。':
+   k==='dsh'?'已检测到本机 dsh。沿用 Harness 的登录和模型配置，可能联网、保留会话并计费。测试只验证 ACP 握手。':
+   '默认在本机归纳，不调用外部服务。选择其他模型只影响总结，视频解析、听写与分章仍在本机执行。'
+ if(!modelConfig.dsh&&k==='local')$('connectHint').textContent+=' 当前未检测到 dsh。'
+ if(k!=='api')$('apiSecret').value=''
+}
+async function openProviders(){
+ if(running42||lock){alert('请等待当前任务结束');return}
+ try{
+  providerView(await api('connect'))
+  const k=$('providerKind')
+  k.querySelector('[value=dsh]').disabled=!modelConfig.dsh&&modelConfig.kind!=='dsh'
+  k.value=modelConfig.kind
+  $('apiUrl').value=modelConfig.url||''
+  $('apiModel').value=modelConfig.model||''
+  $('apiSecret').value=''
+  $('apiSecret').placeholder=modelConfig.configured?'留空沿用本次密钥，更换地址须重新输入':'仅本次运行使用'
+  showProviderFields()
+  $('connectPanel').showModal()
+ }catch(e){alert(e.message)}
+}
+function readProvider(){
+ const kind=$('providerKind').value
+ return kind==='api'?{kind,url:$('apiUrl').value.trim(),model:$('apiModel').value.trim(),key:$('apiSecret').value.trim()}:{kind}
+}
+async function applyProvider(probe){
+ const status=$('providerStatus')
+ status.style.color=''
+ status.textContent=probe?'正在测试…':'正在切换…'
+ const controls=['saveProvider','providerKind','apiUrl','apiModel','apiSecret','probeProvider']
+ controls.forEach(n=>$(n).disabled=true)
+ try{
+  const cfg=readProvider()
+  if(probe){
+   const result=await api('connect/check',cfg)
+   status.style.color='var(--accent)';status.textContent=result.message
+  }else{
+   providerView(await api('connect',cfg))
+   $('apiSecret').value=''
+   $('connectPanel').close()
+   $('background42').hidden=true;work42=null
+   if(d)await update42(d.id)
+  }
+ }catch(e){status.style.color='var(--red)';status.textContent=e.message}
+ finally{controls.forEach(n=>$(n).disabled=false)}
+}
+$('providerKind').onchange=showProviderFields
+for(const n of ['apiUrl','apiModel','apiSecret'])$(n).oninput=()=>{$('providerStatus').textContent=''}
+$('connectOpen').onclick=$('connectMenu').onclick=openProviders
+$('connectPanel').addEventListener('close',()=>{$('apiSecret').value=''})
+$('probeProvider').onclick=()=>applyProvider(true)
+$('saveProvider').onclick=()=>applyProvider(false)
+$('allowSend').onclick=()=>$('sendPreview').close('send')
+async function approveText(video,options){
+ const preview=await api('connect/preview/'+video,options)
+ if(d?.id!==video)return false
+ const dialog=$('sendPreview')
+ $('sendBody').textContent=preview.text
+ $('sendTarget').textContent=modelConfig.label+'　'+preview.destination
+ $('sendCount').textContent='约 '+preview.text.length+' 个字符，预计 '+preview.count+' 次模型调用'
+ dialog.returnValue=''
+ const ok=await new Promise(resolve=>{
+  dialog.addEventListener('close',()=>resolve(dialog.returnValue==='send'),{once:true})
+  dialog.showModal()
+ })
+ $('sendBody').textContent=''
+ if(!ok||d?.id!==video)return false
+ options.approval=preview.approval
+ return true
+}
+api('connect').then(providerView).catch(()=>{})
+
 function notify42(text,retry=false){
  $('background42').hidden=false;$('message42').textContent=text
  $('stop42').hidden=!!retry;$('hide42').hidden=!retry;$('meter42').hidden=!!retry
@@ -459,7 +584,7 @@ async function update42(video){
 async function follow42(jobInfo){
  running42=jobInfo
  $('stop42').disabled=false;$('meter42').value=0
- notify42('正在准备离线总结')
+ notify42('正在准备总结')
  let seen=-1,failures=0
  try{
   for(;;){
@@ -485,10 +610,10 @@ async function follow42(jobInfo){
   await update42(jobInfo.video)
   work42=null
   if(current==='overview40'&&d?.id===jobInfo.video)$('background42').hidden=true
-  else notify42('离线总结已完成，可在对应视频的概览中查看。',true)
+  else notify42('总结已完成，可在对应视频的概览中查看。',true)
  }catch(e){
   await update42(jobInfo.video).catch(()=>{})
-  notify42(e.message+'。已完成的分段可复用。',true)
+  notify42(e.message+(modelConfig.kind==='local'?'。已完成的分段可复用。':''),true)
  }finally{running42=null}
 }
 async function summarize41(section,force=false){
@@ -500,6 +625,10 @@ async function summarize41(section,force=false){
  try{
   await flush()
   const options=Array.isArray(section)?{range:section,force}:{section,force}
+  options.provider=modelConfig.kind
+  if(options.provider!=='local'&&!await approveText(video,options)){
+   running42=work42=null;return
+  }
   const result=await api('summarize/'+video,options)
   await follow42({id:result.id,video})
  }catch(e){running42=null;notify42(e.message,true)}
@@ -644,16 +773,19 @@ function draft41(box,section){
   btn.className='make41'
   const pane=el('div','','draft41'),bar=el('div','','line')
   const rangeBtn=action('选段总结',openRange42);rangeBtn.id='range42'
-  bar.append(btn,rangeBtn,el('span','','grow'),el('small','离线 · 1.5B'))
-  pane.append(bar,el('small',d.mode==='lesson'?'提取章节要点 → 归纳整讲 → 检查遗漏':'依据'+w.source+'归纳，可继续播放和记录笔记。'))
+  const modelButton=action(modelConfig.label,openProviders)
+  modelButton.className='providerLabel'
+  bar.append(btn,rangeBtn,el('span','','grow'),modelButton)
+  pane.append(bar,el('small',modelConfig.kind!=='local'?'生成前可预览发送内容。每种方式分别保留草稿。':d.mode==='lesson'?'提取章节要点 → 归纳整讲 → 检查遗漏':'依据'+w.source+'归纳，可继续播放和记录笔记。'))
   box.append(pane);return
  }
  const pane=el('div','','draft41'),bar=el('div','','line')
  pane.id='draft41-'+uid
- const title=isRange?fmt(item.start)+' – '+fmt(item.end):whole?(item.stage?'整讲总结':'视频总结'):d.mode==='meeting'?'议题总结':'本章总结'
+ const title=isRange?fmt(item.start)+' – '+fmt(item.end):whole?(d.mode==='lesson'?'整讲总结':'视频总结'):d.mode==='meeting'?'议题总结':'本章总结'
  bar.append(el('b',title+(item.edited?' · 已校订':' · 草稿')),el('span','','grow'),el('small',item.source))
  pane.append(bar,el('p',item.text))
- const warnings=el('small',item.warnings.length?item.warnings.join(' · ')+'，请核对原文。':item.edited?'已保留手工校订。':'由本地模型生成，请核对原文。')
+ if(item.provider)pane.append(el('small',item.model+' · '+item.seconds+' 秒'))
+ const warnings=el('small',item.warnings.length?item.warnings.join(' · ')+'，请核对原文。':item.edited?'已保留手工校订。':item.provider?'由所选服务生成，请核对原文。':'由本地模型生成，请核对原文。')
  if(item.warnings.length)warnings.style.color='var(--red)'
  pane.append(warnings)
  const tools=el('div','','line tools42')
@@ -661,6 +793,7 @@ function draft41(box,section){
  const copy=action('复制',()=>copy42(item,copy))
  const regen=action('重新生成',()=>summarize41(target,true));regen.title='保留手工稿，更新模型生成的版本';regen.className='regen42'
  tools.append(edit,copy)
+ if(whole)tools.append(action('切换模型',openProviders))
  if(w.ready)tools.append(regen)
  if(item.manual){
   const toggle=action(item.edited?'恢复生成稿':'恢复校订稿',()=>review42(item,item.edited?'restore':'recover').catch(e=>alert(e.message)))
@@ -696,7 +829,7 @@ function draft41(box,section){
    const cue=action(fmt(x.t)+'　'+x.src+'　'+x.text,()=>seek(x.t));cue.className='source42';more.append(cue)
   }
  }
- more.append(el('small',item.model+' · '+item.threads+' 线程 · '+item.seconds+' 秒'+(item.peakMiB?' · 峰值 '+item.peakMiB+' MiB':'')+(item.reused?' · 复用 '+item.reused+' 段':'')))
+ if(!item.provider)more.append(el('small',item.model+' · '+item.threads+' 线程 · '+item.seconds+' 秒'+(item.peakMiB?' · 峰值 '+item.peakMiB+' MiB':'')+(item.reused?' · 复用 '+item.reused+' 段':'')))
  pane.append(more);box.append(pane)
 }
 function ranges42(box){

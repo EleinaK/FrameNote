@@ -169,10 +169,10 @@ def illustration(folder,d,out):
         put=f.write
         put('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d['name'])+'</title>')
         put('<style>body{font:16px/1.8 "Microsoft YaHei",sans-serif;color:#173136;margin:auto;padding:5%;max-width:860px;overflow-wrap:anywhere}small,b,a{color:#087566}h2{border-top:1px solid #c5dbd6;padding-top:20px}img{max-width:100%;border-radius:12px}blockquote{margin:0;background:#edf8f5;padding:12px 20px;white-space:pre-wrap}figure{margin:14px 0;break-inside:avoid}nav a{margin-right:14px}p{white-space:pre-wrap}</style>')
-        put('<small>'+esc(TITLE)+' '+VERSION+'</small><h1>'+esc(d['name'])+'</h1><h2>内容概览</h2>')
+        put('<small>'+esc(TITLE)+'</small><br><small>FrameNote '+esc(VERSION)+'</small><h1>'+esc(d['name'])+'</h1><h2>内容概览</h2>')
         def render_draft(entry,label):
             if entry.get('stale') and not entry.get('edited'):return
-            put('<blockquote><b>'+esc(label)+(' · 已校订' if entry.get('edited') else ' · 草稿')+'</b><p>'+esc(entry['text'])+'</p><small>'+esc(entry['source'])+' · 请核对原文　'+esc(' · '.join(entry['warnings']))+'</small></blockquote>')
+            put('<blockquote><b>'+esc(label)+(' · 已校订' if entry.get('edited') else ' · 草稿')+'</b><p>'+esc(entry['text'])+'</p><small>'+esc((entry['model']+' · ' if entry.get('provider') else '')+entry['source'])+' · 请核对原文　'+esc(' · '.join(entry['warnings']))+'</small></blockquote>')
             if entry.get('stale'):return
             if entry.get('stage'):
                 st=entry['stage']

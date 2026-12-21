@@ -33,7 +33,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='FrameNote-R4',
+    name='FrameNote-Connect',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

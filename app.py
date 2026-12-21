@@ -9,6 +9,8 @@ from engine import HERE,analyse,transcode,run,probe
 from exports import export,clip
 import speech,digest,time,subprocess,captions,fusion,study,local_agent,engine
 import generation
+import providers
+connection=providers.Settings()
 writers={}
 admission=threading.Lock()
 cancelled=set()
@@ -73,7 +75,7 @@ def present(d):
     items=digest.board(d)
     with closing(sqlite3.connect(ROOT/'library.db')) as db:
         pos=db.execute('SELECT position FROM resume42 WHERE video=?',(d['id'],)).fetchone()
-    return dict(public,resume=pos[0] if pos else 0,writer=generation.lookup(ROOT/'library.db',d,cues),project=fusion.TITLE,version=fusion.VERSION,items=items,guide=study.build(d,cues,items),
+    return dict(public,resume=pos[0] if pos else 0,writer=generation.lookup(ROOT/'library.db',d,cues,connection.kind),project=fusion.TITLE,version=fusion.VERSION,items=items,guide=study.build(d,cues,items),
                 rawCues=d['cues'],cues=cues,stats=stats)
 
 @app.route('/terms',methods=['GET','POST'])
@@ -143,15 +145,42 @@ def position(k):
                       WHERE excluded.stamp>=resume42.stamp''',(pos,stamp,k,pos,pos))
     return {'ok':True}
 
+@app.route('/connect',methods=['GET','POST'])
+def connect():
+    global connection
+    with admission:
+        if request.method=='POST':
+            if writers:raise ValueError('请等待当前总结结束再切换')
+            connection=providers.configure(request.get_json(),connection)
+        return connection.public()
+
+@app.post('/connect/check')
+def check_connection():
+    cfg=providers.configure(request.get_json(),connection)
+    if cfg.kind=='dsh':
+        return dict(message=providers.acp(None,threading.Event()))
+    if cfg.kind=='api':
+        providers.chat(cfg,'请仅回复 OK。',threading.Event())
+        return dict(message='已收到模型回复，接口可用')
+    return dict(message='离线模式无需连接服务')
+
+@app.post('/connect/preview/<k>')
+def preview_connection(k):
+    cfg=connection
+    if cfg.kind=='local' or request.json.get('provider')!=cfg.kind:
+        raise ValueError('总结方式已变更，请重新选择')
+    section=request.json.get('range',request.json.get('section',-1))
+    return providers.build(cfg,load(k),section)[2]
+
 @app.get('/writer/<k>')
 def writer(k):
     d=load(k)
-    return generation.lookup(ROOT/'library.db',d,digest.visible(d,False))
+    return generation.lookup(ROOT/'library.db',d,digest.visible(d,False),connection.kind)
 
 @app.post('/review/<k>')
 def review(k):
     payload=request.json
-    generation.review(ROOT/'library.db',k,payload['scope'],payload['action'],payload.get('text'),payload['revision'])
+    generation.review(ROOT/'library.db',k,payload['scope'],payload['action'],payload.get('text'),payload['revision'],connection.kind)
     return writer(k)
 
 @app.get('/running42')
@@ -163,7 +192,7 @@ def running():
 @app.post('/start')
 def start():
     with admission:
-        if writers:raise ValueError('请等待离线总结结束。')
+        if writers:raise ValueError('请等待总结结束。')
         return start_video()
 def start_video():
     opts=json.loads(request.form['options'])
@@ -239,16 +268,26 @@ def summarize(k):
     d=load(k)
     section=request.json.get('range',request.json.get('section',-1))
     scope=generation.scope_id(d,section)
+    cfg=connection
+    if request.json.get('provider','local')!=cfg.kind:
+        raise ValueError('总结方式已变化，请刷新页面')
+    if cfg.kind!='local':
+        prepared=providers.build(cfg,d,section)
+        if request.json.get('approval')!=prepared[2]['approval']:
+            raise ValueError('尚未确认文本或内容有变，请重新预览')
     force=bool(request.json.get('force'))
     stop=threading.Event()
     token=uuid.uuid4().hex
     begin=time.monotonic()
     def progress(p,msg,meta=None):
-        jobs[token]=dict(percent=p,msg=msg,seconds=round(time.monotonic()-begin,1),video=k,scope=scope,**(meta or {}))
+        jobs[token]=dict(percent=p,msg=msg,seconds=round(time.monotonic()-begin,1),video=k,scope=scope,provider=cfg.kind,**(meta or {}))
     def worker():
-        p,msg=100,'总结完成'
+        p,msg=100,'总结完成 · '+cfg.label
         try:
-            generation.generate(ROOT/'library.db',d,digest.visible(d,False),section,stop,progress,force,staged=True)
+            if cfg.kind=='local':
+                generation.generate(ROOT/'library.db',d,digest.visible(d,False),section,stop,progress,force,staged=True)
+            else:
+                providers.generate(cfg,ROOT/'library.db',d,prepared,stop,progress)
         except Exception as err:
             p,msg=-1,str(err)
         finally:
@@ -258,8 +297,9 @@ def summarize(k):
     with admission:
         if writers or any(0<=j['percent']<100 for j in jobs.copy().values()):
             raise ValueError('请等待当前分析或总结完成。')
+        if cfg is not connection:raise ValueError('配置已变更，请重新确认')
         writers[token]=stop
-        progress(1,'准备本地总结')
+        progress(1,'正在准备总结 · '+cfg.label)
         threading.Thread(target=worker,daemon=True).start()
     return {'id':token}
 

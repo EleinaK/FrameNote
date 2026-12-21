@@ -14,6 +14,7 @@ def compare(voice,screen):
         return alt
     return ''
 from speech import stamp
+from fusion import VERSION as DISPLAY_VERSION
 
 def compact(t):
     return re.sub(r'(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])','',t).strip()
@@ -655,7 +656,7 @@ def annotate(d,patch):
 
 def outline(d):
     lesson=d['mode']=='lesson'
-    lines=['FrameNote 4.2 · '+('课程笔记' if lesson else '会议纪要'),d['name']]
+    lines=['FrameNote '+DISPLAY_VERSION+' · '+('课程笔记' if lesson else '会议纪要'),d['name']]
     if lesson:
         for c in d['chapters']:
             lines.append(f"\n{stamp(c['t'])} – {stamp(c['end'])}  {c['title']}")

@@ -29,3 +29,4 @@ winrt-Windows.Storage.Streams==4!10.0.28000.3231
 onnxruntime==1.32.0
 flatbuffers==26.12.11
 protobuf==7.37.0
+colorama==0.4.6

@@ -24,7 +24,7 @@ def export(folder,d,kind,out):
         return
     if not rows: raise ValueError('请先勾选至少一个关键帧。')
     if kind in ('zip','md'):
-        lines=['# '+TITLE+' '+VERSION+'\n',html.escape(outline(d)).replace('\n','  \n')]
+        lines=['# '+TITLE, 'FrameNote '+VERSION,html.escape(outline(d)).replace('\n','  \n')]
         with zipfile.ZipFile(out,'w') as z:
             for r in rows:
                 z.write(folder/r['file'],r['file'])
@@ -35,7 +35,7 @@ def export(folder,d,kind,out):
         canvas=Image.new('RGB',(1008,88+320*((len(rows)+1)//2)),'#101821')
         draw=ImageDraw.Draw(canvas)
         font=ImageFont.truetype('msyhbd.ttc',22)
-        draw.text((24,20),'FrameNote 4.2    /    '+d['name'][:45],font=font,fill='#6cedc4')
+        draw.text((24,20),'FrameNote '+VERSION+'    /    '+d['name'][:45],font=font,fill='#6cedc4')
         for i,r in enumerate(rows):
             x,y=24+488*(i%2),78+320*(i//2)
             canvas.paste(Image.open(folder/r['file']).resize((472,266)),(x,y))
@@ -48,7 +48,7 @@ def export(folder,d,kind,out):
         for r in rows:
             page=Image.new('RGB',(1000,1414),'white')
             draw=ImageDraw.Draw(page)
-            draw.text((60,52),'FrameNote 4.2    /    '+timestamp(r['t']),font=font,fill='#097566')
+            draw.text((60,52),'FrameNote '+VERSION+'    /    '+timestamp(r['t']),font=font,fill='#097566')
             page.paste(Image.open(folder/r['file']).resize((880,495)),(60,123))
             y=668
             for line in wrap(draw,font,(outline(d)+'\n\n' if r is rows[0] else '')+'笔记   '+r['note']+'\n\nOCR   '+r['text']+'\n\n讲解   '+r.get('speech',''),870):

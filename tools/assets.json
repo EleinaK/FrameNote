@@ -37,7 +37,7 @@
   "Writer/qwen2.5-1.5b-instruct-q4_k_m.gguf": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
   "Writer/SHA256SUMS.txt": "fc377032e03cd047de682f8f8389a0a2d424cad33445d85258e20ee1cfc6b6ea",
   "support/第三方许可.zip": "98476f1097b0b3ed9e228e413d2b4172ec410d3bf2306c7ce32a8cb3d17ebee6",
-  "support/使用说明.txt": "d248c9203eb7a53a4962d0f91a862d27179f25ca7bb1f5921c0f85201e3c94e0",
-  "support/FrameNote-Base.cmd": "ef0dd7c878202b3a45ce36f6e2eaff89041bf0b68c78ec421d74312c07418e79",
-  "support/FrameNote-Light.cmd": "f3406a69b394741de28bed021d6a0f296c2215017746d46c6491be44144753f4"
+  "support/使用说明.txt": "637c0a3a8af277e229853c11f9fc2d75d419483296f10d52338130a37a321efd",
+  "support/FrameNote-Base.cmd": "ac35f4e0642851d926f877420ce0de39a55516cbaba7d7966ef24549b55061da",
+  "support/FrameNote-Light.cmd": "67e9fc9519d6271a2695ff9bda3d0c3a40f14287b264a898be9a8e789f69c069"
 }

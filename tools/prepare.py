@@ -20,8 +20,8 @@ def prepare(release):
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         staging = Path(tmp)
         waiting = []
-        with zipfile.ZipFile(release/'FrameNote-R4-Win64.zip') as app, \
-             zipfile.ZipFile(release/'FrameNote-R4-DevModels.zip') as dev:
+        with zipfile.ZipFile(release/'FrameNote-R4-Connect-Win64.zip') as app, \
+             zipfile.ZipFile(release/'FrameNote-R4-Connect-DevModels.zip') as dev:
             for name, expected in FILES.items():
                 target = ROOT/name
                 if not target.resolve().is_relative_to(ROOT):
